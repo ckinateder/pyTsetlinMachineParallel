@@ -215,6 +215,9 @@ BASE_METHOD_OF: dict[str, str] = dict(SIGNIFICANCE_PAIRS)
 # Base seed; run i uses BASE_SEED + i (see __main__).
 BASE_SEED = 1000
 
+# Root output directory for the sweep in __main__.
+RESULTS_DIR = "results-no-cyclic"
+
 
 def seed_everything(seed: int) -> None:
     """Seed Python / NumPy / Torch RNGs for one experiment run.
@@ -1712,10 +1715,10 @@ if __name__ == "__main__":
     KMNISTDataset = CustomDataset(name="KMNIST", train_dataset=KMNIST(root="data", train=True, download=True), test_dataset=KMNIST(root="data", train=False, download=True))
     
     pairs = [
-        (MNISTDataset, 100, 5),
-        (FashionMNISTDataset, 100, 5),
-        (KMNISTDataset, 100, 5),
-        (EMNISTDataset, 300, 5),
+        (MNISTDataset, 100, 25),
+        (FashionMNISTDataset, 100, 25),
+        (KMNISTDataset, 100, 25),
+        (EMNISTDataset, 300, 25),
     ]
 
     sweep_start = perf_counter()
@@ -1743,7 +1746,7 @@ if __name__ == "__main__":
                 seed_index=i,
                 train_dataset=dataset.train_dataset,
                 test_dataset=dataset.test_dataset,
-                save_path="results",
+                save_path=RESULTS_DIR,
                 val_fraction=val_fraction,
             )
             per_epoch_df, summary_df, ablation = config.run()
@@ -1751,7 +1754,7 @@ if __name__ == "__main__":
             summary_dfs.append(summary_df)
             ablations.append(ablation)
 
-        config_dir = _config_dir("results", dataset.name, C, T, s, total_epochs)
+        config_dir = _config_dir(RESULTS_DIR, dataset.name, C, T, s, total_epochs)
         aggregate_dir = os.path.join(config_dir, AGGREGATE_DIRNAME)
         os.makedirs(aggregate_dir, exist_ok=True)
 

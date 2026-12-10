@@ -250,7 +250,7 @@ def compute_summary_df(per_epoch_df: pd.DataFrame) -> pd.DataFrame:
 
 
 def binarize_dataset(train: Dataset, test: Dataset) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    
+
     x_train = np.where(train.data.numpy() > THRESHOLD, 1, 0).reshape(-1, 28 * 28).astype(np.uint32)
     y_train = train.targets.numpy().astype(np.uint32)
     x_test = np.where(test.data.numpy() > THRESHOLD, 1, 0).reshape(-1, 28 * 28).astype(np.uint32)
@@ -314,10 +314,10 @@ class LogWeightHead(nn.Module):
         self.n_classes = n_classes
         self.n_clauses = n_clauses
         self.T = T
-        
+
         if init_weights is not None and T is not None:
             logger.warning("LogWeightHead: both init_weights and T are provided - this clamps gradients")
-        
+
         if init_weights is None:
             theta_init = torch.zeros(n_classes, n_clauses)
         else:
@@ -344,7 +344,7 @@ class LogWeightHead(nn.Module):
         Z = Z.float().view(-1, self.n_classes, self.n_clauses)
 
         # [K, C]
-        # apply polarity, since the states from the TM are unsigned        
+        # apply polarity, since the states from the TM are unsigned
         signed_weights = self.weights * self.polarity.view(1, -1)
 
         # [B, K]
@@ -1624,7 +1624,7 @@ def run_experiment(
         "WTM-NN":   frozen_weighted_tm,
         "UTM-NN": frozen_unweighted_tm,
     }
-    
+
     summary_df = compute_summary_df(per_epoch_df)
 
     per_epoch_df.to_csv(os.path.join(run_dir, "per_epoch_results.csv"), index=False)
@@ -1713,7 +1713,7 @@ if __name__ == "__main__":
     FashionMNISTDataset = CustomDataset(name="FashionMNIST", train_dataset=FashionMNIST(root="data", train=True, download=True), test_dataset=FashionMNIST(root="data", train=False, download=True))
     MNISTDataset = CustomDataset(name="MNIST", train_dataset=MNIST(root="data", train=True, download=True), test_dataset=MNIST(root="data", train=False, download=True))
     KMNISTDataset = CustomDataset(name="KMNIST", train_dataset=KMNIST(root="data", train=True, download=True), test_dataset=KMNIST(root="data", train=False, download=True))
-    
+
     pairs = [
         (MNISTDataset, 100, 25),
         (FashionMNISTDataset, 100, 25),
@@ -1721,38 +1721,43 @@ if __name__ == "__main__":
         (EMNISTDataset, 300, 25),
     ]
 
+    s = 4.0
     sweep_start = perf_counter()
     logger.info(f"Sweep starting: {len(pairs)} datasets, {sum(p[2] for p in pairs)} total runs")
 
+    # Run every (dataset, seed) pair in a shuffled order (fixed shuffle seed, so the order is
+    # reproducible) so an interrupted sweep leaves even seed coverage across all datasets.
+    # Aggregates need every seed of a dataset, so they are written after all runs finish.
+    # Resume is unaffected by order: finished runs are cached per seed directory.
+    tasks = [(dataset_idx, i) for dataset_idx, (_, _, seeds) in enumerate(pairs) for i in range(seeds)]
+    random.Random(BASE_SEED).shuffle(tasks)
+
+    run_results: list[dict[int, tuple]] = [{} for _ in pairs]  # per dataset: seed index -> (per_epoch_df, summary_df, ablation)
+    for task_idx, (dataset_idx, i) in enumerate(tasks, 1):
+        dataset, C, seeds = pairs[dataset_idx]
+        T = C // 4
+        seed_everything(BASE_SEED + i)
+        logger.info(f"[{dataset.name} seed_{i}] run {task_idx}/{len(tasks)} (C={C}, T={T}, s={s}, rng seed={BASE_SEED + i})")
+        config = ExperimentConfig(
+            C=C, T=T, s=s,
+            number_of_state_bits=number_of_state_bits,
+            total_epochs=total_epochs,
+            split_point=split_point,
+            dataset_name=dataset.name,
+            seed_index=i,
+            train_dataset=dataset.train_dataset,
+            test_dataset=dataset.test_dataset,
+            save_path=RESULTS_DIR,
+            val_fraction=val_fraction,
+        )
+        run_results[dataset_idx][i] = config.run()
+
     for dataset_idx, (dataset, C, seeds) in enumerate(pairs, 1):
         T = C // 4
-        s = 4.0
-        dataset_start = perf_counter()
-        logger.info(f"=== Dataset {dataset_idx}/{len(pairs)}: {dataset.name} (C={C}, T={T}, s={s}, {seeds} seeds) ===")
-
-        per_epoch_dfs = []
-        summary_dfs = []
-        ablations = []
-
-        for i in range(seeds):
-            seed_everything(BASE_SEED + i)
-            logger.info(f"[{dataset.name} seed_{i}] seed {i+1}/{seeds} (rng seed={BASE_SEED + i})")
-            config = ExperimentConfig(
-                C=C, T=T, s=s,
-                number_of_state_bits=number_of_state_bits,
-                total_epochs=total_epochs,
-                split_point=split_point,
-                dataset_name=dataset.name,
-                seed_index=i,
-                train_dataset=dataset.train_dataset,
-                test_dataset=dataset.test_dataset,
-                save_path=RESULTS_DIR,
-                val_fraction=val_fraction,
-            )
-            per_epoch_df, summary_df, ablation = config.run()
-            per_epoch_dfs.append(per_epoch_df)
-            summary_dfs.append(summary_df)
-            ablations.append(ablation)
+        logger.info(f"=== Aggregating dataset {dataset_idx}/{len(pairs)}: {dataset.name} (C={C}, T={T}, s={s}, {seeds} seeds) ===")
+        per_epoch_dfs, summary_dfs, ablations = (
+            [run_results[dataset_idx - 1][i][k] for i in range(seeds)] for k in range(3)
+        )
 
         config_dir = _config_dir(RESULTS_DIR, dataset.name, C, T, s, total_epochs)
         aggregate_dir = os.path.join(config_dir, AGGREGATE_DIRNAME)
@@ -1789,6 +1794,6 @@ if __name__ == "__main__":
             aggregate_dir, per_epoch_dfs, agg_df, sig_df, ablation_agg_df,
             dataset_name=dataset.name, C=C, T=T, s=s,
         )
-        logger.info(f"=== Dataset {dataset_idx}/{len(pairs)}: {dataset.name} complete in {(perf_counter() - dataset_start) / 60:.1f} min -> {aggregate_dir} ===")
+        logger.info(f"=== Dataset {dataset_idx}/{len(pairs)}: {dataset.name} aggregated -> {aggregate_dir} ===")
 
     logger.info(f"Sweep complete: {len(pairs)} datasets in {(perf_counter() - sweep_start) / 60:.1f} min")

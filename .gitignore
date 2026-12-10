@@ -10,5 +10,6 @@ CLAUDE.md
 settings.local.json
 .venv/
 514-results/
-9results
 sample-results/
+results-no-cyclic/
+trash

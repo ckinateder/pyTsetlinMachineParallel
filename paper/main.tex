@@ -1,0 +1,342 @@
+%Version 3.1 December 2024
+% See section 11 of the User Manual for version history
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%                                                                 %%
+%% Please do not use \input{...} to include other tex files.       %%
+%% Submit your LaTeX manuscript as one .tex document.              %%
+%%                                                                 %%
+%% All additional figures and files should be attached             %%
+%% separately and not embedded in the \TeX\ document itself.       %%
+%%                                                                 %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%\documentclass[referee,sn-basic]{sn-jnl}% referee option is meant for double line spacing
+
+%%=======================================================%%
+%% to print line numbers in the margin use lineno option %%
+%%=======================================================%%
+
+%%\documentclass[lineno,pdflatex,sn-basic]{sn-jnl}% Basic Springer Nature Reference Style/Chemistry Reference Style
+
+%%=========================================================================================%%
+%% the documentclass is set to pdflatex as default. You can delete it if not appropriate.  %%
+%%=========================================================================================%%
+
+%%\documentclass[sn-basic]{sn-jnl}% Basic Springer Nature Reference Style/Chemistry Reference Style
+
+%%Note: the following reference styles support Namedate and Numbered referencing. By default the style follows the most common style. To switch between the options you can add or remove Numbered in the optional parenthesis. 
+%%The option is available for: sn-basic.bst, sn-chicago.bst%  
+ 
+%%\documentclass[pdflatex,sn-nature]{sn-jnl}% Style for submissions to Nature Portfolio journals
+%%\documentclass[pdflatex,sn-basic]{sn-jnl}% Basic Springer Nature Reference Style/Chemistry Reference Style
+\documentclass[sn-mathphys-num]{sn-jnl}% Math and Physical Sciences Numbered Reference Style
+%%\documentclass[pdflatex,sn-mathphys-ay]{sn-jnl}% Math and Physical Sciences Author Year Reference Style
+%%\documentclass[pdflatex,sn-aps]{sn-jnl}% American Physical Society (APS) Reference Style
+%%\documentclass[pdflatex,sn-vancouver-num]{sn-jnl}% Vancouver Numbered Reference Style
+%%\documentclass[pdflatex,sn-vancouver-ay]{sn-jnl}% Vancouver Author Year Reference Style
+%%\documentclass[pdflatex,sn-apa]{sn-jnl}% APA Reference Style
+%%\documentclass[pdflatex,sn-chicago]{sn-jnl}% Chicago-based Humanities Reference Style
+
+%%%% Standard Packages
+%%<additional latex packages if required can be included here>
+
+\usepackage{graphicx}%
+\usepackage{multirow}%
+\usepackage{amsmath,amssymb,amsfonts}%
+\usepackage{amsthm}%
+\usepackage{mathrsfs}%
+\usepackage[title]{appendix}%
+\usepackage{xcolor}%
+\usepackage{textcomp}%
+\usepackage{manyfoot}%
+\usepackage{booktabs}%
+\usepackage{algorithm}%
+\usepackage{algorithmicx}%
+\usepackage{algpseudocode}%
+\usepackage{listings}%
+
+% \usepackage{cite}
+\usepackage{balance}
+\usepackage{booktabs}
+\usepackage{subcaption}
+\newcommand{\best}[1]{\rlap{\textbf{#1}}\phantom{#1}}
+
+%%%%
+
+%%%%%=============================================================================%%%%
+%%%%  Remarks: This template is provided to aid authors with the preparation
+%%%%  of original research articles intended for submission to journals published 
+%%%%  by Springer Nature. The guidance has been prepared in partnership with 
+%%%%  production teams to conform to Springer Nature technical requirements. 
+%%%%  Editorial and presentation requirements differ among journal portfolios and 
+%%%%  research disciplines. You may find sections in this template are irrelevant 
+%%%%  to your work and are empowered to omit any such section if allowed by the 
+%%%%  journal you intend to submit to. The submission guidelines and policies 
+%%%%  of the journal take precedence. A detailed User Manual is available in the 
+%%%%  template package for technical guidance.
+%%%%%=============================================================================%%%%
+
+%% as per the requirement new theorem styles can be included as shown below
+\theoremstyle{thmstyleone}%
+\newtheorem{theorem}{Theorem}%  meant for continuous numbers
+%%\newtheorem{theorem}{Theorem}[section]% meant for sectionwise numbers
+%% optional argument [theorem] produces theorem numbering sequence instead of independent numbers for Proposition
+\newtheorem{proposition}[theorem]{Proposition}% 
+%%\newtheorem{proposition}{Proposition}% to get separate numbers for theorem and proposition etc.
+
+\theoremstyle{thmstyletwo}%
+\newtheorem{example}{Example}%
+\newtheorem{remark}{Remark}%
+
+\theoremstyle{thmstylethree}%
+\newtheorem{definition}{Definition}%
+
+\raggedbottom
+%%\unnumbered% uncomment this for unnumbered level heads
+
+\begin{document}
+
+\title[GrOTM: The Gradient Optimized Weighted Tsetlin Machine]{GrOTM: The Gradient Optimized Weighted Tsetlin Machine}
+
+%%=============================================================%%
+%% GivenName	-> \fnm{Joergen W.}
+%% Particle	-> \spfx{van der} -> surname prefix
+%% FamilyName	-> \sur{Ploeg}
+%% Suffix	-> \sfx{IV}
+%% \author*[1,2]{\fnm{Joergen W.} \spfx{van der} \sur{Ploeg} 
+%%  \sfx{IV}}\email{iauthor@gmail.com}
+
+%%=============================================================%%
+
+\author*[1]{\fnm{Calvin} \sur{Kinateder}}\email{calvinkinateder@gmail.com}
+%\equalcont{These authors contributed equally to this work.}
+
+\affil*[1]{\orgdiv{Dept. of Computer Science}, \orgname{University of Cincinnati}, \orgaddress{\street{2600 Clifton Ave}, \city{Cincinnati}, \postcode{45221}, \state{OH}, \country{USA}}}
+
+%%==================================%%
+%% Sample for unstructured abstract %%
+%%==================================%%
+
+\abstract{
+	The Weighted Tsetlin Machine (WTM) is a propositional logic learning algorithm used for machine learning tasks. WTMs combine the boolean clause-based learning found in vanilla Tsetlin Machines with real-valued weights to assign numerical importance to each learned clause. In this paper, we propose a novel method that combines both differentiable learning with the standard Type I and Type II feedback standard to vanilla TMs. This hybrid technique utilizes gradient descent to optimize clause weights, greatly increasing accuracy when compared to baseline WTMs of the same size. Most importantly, our approach retains the interpretability and footprint of standard WTMs, allowing our trained models to be a drop-in replacement for any WTM at inference time.
+}
+
+%%================================%%
+%% Sample for structured abstract %%
+%%================================%%
+
+% \abstract{\textbf{Purpose:} The abstract serves both as a general introduction to the topic and as a brief, non-technical summary of the main results and their implications. The abstract must not include subheadings (unless expressly permitted in the journal's Instructions to Authors), equations or citations. As a guide the abstract should not exceed 200 words. Most journals do not set a hard limit however authors are advised to check the author instructions for the journal they are submitting to.
+% 
+% \textbf{Methods:} The abstract serves both as a general introduction to the topic and as a brief, non-technical summary of the main results and their implications. The abstract must not include subheadings (unless expressly permitted in the journal's Instructions to Authors), equations or citations. As a guide the abstract should not exceed 200 words. Most journals do not set a hard limit however authors are advised to check the author instructions for the journal they are submitting to.
+% 
+% \textbf{Results:} The abstract serves both as a general introduction to the topic and as a brief, non-technical summary of the main results and their implications. The abstract must not include subheadings (unless expressly permitted in the journal's Instructions to Authors), equations or citations. As a guide the abstract should not exceed 200 words. Most journals do not set a hard limit however authors are advised to check the author instructions for the journal they are submitting to.
+% 
+% \textbf{Conclusion:} The abstract serves both as a general introduction to the topic and as a brief, non-technical summary of the main results and their implications. The abstract must not include subheadings (unless expressly permitted in the journal's Instructions to Authors), equations or citations. As a guide the abstract should not exceed 200 words. Most journals do not set a hard limit however authors are advised to check the author instructions for the journal they are submitting to.}
+
+\keywords{Tsetlin Machine, Neural Networks, Explainable AI, Propositional Logic, Classification, Data Mining}
+
+%%\pacs[JEL Classification]{D8, H51}
+
+%%\pacs[MSC Classification]{35A01, 65L10, 65L12, 65L20, 65L70}
+
+\maketitle
+
+\textbf{This is a work in progress. Some sections may be skipped or incomplete.}
+
+\section{Introduction}\label{sec1}
+
+The Tsetlin Machine (TM)~\cite{granmo2018tsetlin} is a propositional logic learning algorithm
+that constructs human-interpretable conjunctive clauses from binarized input. The Weighted
+Tsetlin Machine (WTM)~\cite{phoulady2019weighted} extends this by assigning real-valued
+importance weights to each clause, trained via Type I and Type II feedback. These weights are
+clamped to a threshold $T$, enforcing an upper bound on each clause's contribution and providing
+a tunable sensitivity parameter. Prior work has explored improving TM accuracy while preserving
+interpretability through methods such as knowledge distillation~\cite{KINATEDER2026133605};
+GrOTM pursues the same goal through gradient-based weight optimization.
+
+The core limitation of the WTM weight update is that it operates via directional iteration
+rather than gradient descent. A threshold-based voting function trained this way therefore 
+leaves further optimization on the table.
+GrOTM supplements this update
+with a differentiable weight head of identical shape to the WTM's clause weights, trained on
+the clause activations of a pretrained WTM. Once trained, the weights are scaled to respect
+the TM voting threshold and copied back into the WTM for inference. The neural network is
+used only during training; the deployed model is a standard WTM, retaining full interpretability.
+We find the best results are observed when applying GrOTM on top of an existing and trained weighted
+Tsetlin Machine by fine-tuning the already existing weights.
+
+\section{Methodology}\label{sec:methodology}
+
+Given fixed TM clause activations $Z(x)$, we train a differentiable weight head
+\[
+    \ell_k(x) = \sum_j \rho_j w_{k,j} Z_j(x),
+    \qquad
+    w_{k,j} = \exp(\theta_{k,j}),
+\]
+where $\rho_j \in \{-1,+1\}$ is the clause polarity and $\ell_k(x)$ is the logit for class $k$.
+
+
+\begin{algorithm}[H]
+\caption{Neural Reweighting of a Pretrained Tsetlin Machine}
+\label{alg:neural-reweighting}
+\begin{algorithmic}[1]
+\Require Frozen base TM (weighted or unweighted) with parameters $(C, T, s)$ and clause
+         weights $W^{TM}$, obtained after $E_{TM}$ epochs of native training;
+         training and validation splits $(X_{tr}, y_{tr})$, $(X_{val}, y_{val})$;
+         NN epochs $E_{NN}$, batch size $B$, regularization strength $\lambda$,
+         AdamW learning rate $\eta$
+\State Compute clause activations $Z_{tr} \gets Z(X_{tr})$ and $Z_{val} \gets Z(X_{val})$ with the frozen TM
+\State Initialize $\theta_0 \gets \log \max(W^{TM}, 10^{-6})$ for a weighted base, or
+         $\theta_0 \gets \mathbf{0}$ (uniform weights) for an unweighted base; set $\theta \gets \theta_0$
+\State Set $\theta^{*} \gets \theta$ and $\mathrm{acc}^{*} \gets 0$
+\For{$e = 1$ \textbf{to} $E_{NN}$}
+    \State Take an AdamW step on $\theta$ (learning rate $\eta$, batch $B$) minimizing
+           $\mathcal{L}(\theta) = \mathrm{CE}(\ell(Z_{tr}),\, y_{tr}) + \lambda\,\|\theta - \theta_0\|^2$,
+           where $\ell_k(Z) = \sum_j \rho_j \exp(\theta_{k,j})\, Z_j$
+    \State Rescale $\hat{W} \gets \exp(\theta) \cdot \dfrac{0.95\, T}{\max |\ell(Z_{val})|}$,
+           load $\hat{W}$ into a copy of the base TM, and evaluate it on $(X_{val}, y_{val})$
+    \State \If{validation accuracy exceeds $\mathrm{acc}^{*}$}
+           $\theta^{*} \gets \theta$; \quad $\mathrm{acc}^{*} \gets$ validation accuracy
+    \EndIf
+\EndFor
+\State Set $\theta \gets \theta^{*}$ (best validation checkpoint)
+\State Rescale $\hat{W} \gets \exp(\theta) \cdot \dfrac{0.95\, T}{\max |\ell(Z_{val})|}$
+         and set $W^{TM} \gets \hat{W}$ in the base TM
+\State \Return the base TM with reweighted clause weights (the NN head is used only during training)
+\end{algorithmic}
+\end{algorithm}
+
+All experiments are conducted using a parallel Tsetlin Machine implementation~\footnote{https://github.com/ckinateder/pyTsetlinMachineParallel}. Note that the TM weights are floats, not integers.
+
+\paragraph{Validation split.}
+Within each run, the full training set is shuffled once with the run's seed and the first 10\% is held out as a validation split; the remaining $\approx 90\%$ is used to train all methods, so every comparison is made on identical data. The validation split serves exactly two purposes: (i) selecting the NN head's best checkpoint, judged by the validation accuracy of a copy of the frozen TM loaded with the rescaled weights, and (ii) calibrating the rescale factor so that no class sum exceeds the TM's voting threshold $T$. The test set is used only to record the reported accuracies; it is never used for training, checkpoint selection, or rescaling.
+
+\section{Experiment and Results}
+
+\subsection{Datasets}
+
+We use four standard benchmark datasets: MNIST, KMNIST, EMNIST, and FashionMNIST. All grayscale images are binarized at a threshold of $75/255$ (0.3 normalized). This threshold provides a balance between preserving edge information and reducing noise across all four image datasets.
+
+\begin{table}
+	\centering
+	\caption{Dataset Information}
+	\begin{tabular}{l|ccccc}
+    \toprule
+		Dataset & $|X_{train}|$ & $|X_{test}|$ & $|L|$ & $\zeta$ & Type\\
+    \midrule
+		EMNIST & 124800 & 20800 & 784 & 26 & Image \\
+		MNIST & 60000 & 10000 & 784 & 10 & Image \\
+		KMNIST & 60000 & 10000 & 784 & 10 & Image \\
+		FashionMNIST & 60000 & 10000 & 784 & 10 & Image \\
+    \bottomrule
+	\end{tabular}
+	\label{tab:dataset-size}
+\end{table}
+
+\subsection{Experiment Design}
+\begin{table}[t]
+  \centering
+  \caption{Hyperparameters used in the multi-seed experiments.}
+  \label{tab:hyperparams}
+  \begin{tabular}{l|ccccc}
+    \toprule
+    Dataset & $C$ & $T$ & $s$ & Seeds & Total Epochs \\
+    \midrule
+    MNIST         & 100 & 25 & 4.0 & 25 & 500 \\
+    FashionMNIST  & 100 & 25 & 4.0 & 25 & 500 \\
+    KMNIST        & 100 & 25 & 4.0 & 25 & 500 \\
+    EMNIST        & 300 & 75 & 4.0 & 25 & 500 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+To structure this experiment, we test out four different scenarios per dataset. We gather accuracies for pure unweighted TM (a), baseline weighted TM (b), weighted TM optimized with GrOTM (c), and unweighted TM optimized with GrOTM (d).
+C and D train the TM for $0.3\times 500 = 150$ epochs, then the weights are frozen, clause activations generated, and trained on the NN for the remaining $(1-0.3)\times 500 = 350$ epochs. Note that the only difference between the two is that, when C starts the NN training phase, weight learning in the TM phase has impacted clause retention, whereas in D it has not. We also tried alternating TM and NN phases (five cycles of 50 epochs each) and found no improvement over a single handoff, so that variant is omitted.
+
+Aggregate results are the average of the final ten records on each seed. 
+All accuracies are reported on the test set, which is never used for training or model selection; checkpoint selection and weight rescaling in the NN phase use the held-out validation split described in Section~\ref{sec:methodology}.
+Accuracy during the neural network phase is always recorded using the TM (after scaled weights have been copied), so that the method of measurement between all phases remains static.
+
+\subsection{Accuracy and Performance Analysis} \label{sec:trapa}
+
+\begin{table}[t]
+  \centering
+  \caption{Avg Last-10 TM Accuracy (\%) across datasets and methods.}
+  \label{tab:cross-dataset-accuracy}
+  \begin{tabular}{l|cccc}
+    \toprule
+    Dataset & UTM & WTM & WTM-NN & UTM-NN \\
+    \midrule
+    EMNIST       & 73.2 $\pm$ 0.18 & 80.7 $\pm$ 0.58 & \best{85.7 $\pm$ 0.21} & 78.6 $\pm$ 0.15 \\
+    FashionMNIST & 80.7 $\pm$ 0.18 & 81.4 $\pm$ 0.63 & \best{84.5 $\pm$ 0.27} & 82.3 $\pm$ 0.21 \\
+    KMNIST       & 68.1 $\pm$ 0.38 & 73.7 $\pm$ 1.46 & \best{80.7 $\pm$ 0.38} & 71.8 $\pm$ 0.39 \\
+    MNIST        & 91.1 $\pm$ 0.13 & 93.7 $\pm$ 0.49 & \best{96.0 $\pm$ 0.20} & 92.9 $\pm$ 0.12 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+\begin{table}[t]
+  \centering
+  \caption{Avg Last-10 TM Inference Time (s) across datasets and methods.}
+  \label{tab:cross-dataset-inference-time}
+  \begin{tabular}{l|cccc}
+    \toprule
+    Dataset & UTM & WTM & WTM-NN & UTM-NN \\
+    \midrule
+    EMNIST       & 0.781 $\pm$ 0.022 & \best{0.758 $\pm$ 0.017} & 0.802 $\pm$ 0.048 & 0.823 $\pm$ 0.029 \\
+    FashionMNIST & \best{0.065 $\pm$ 0.001} & 0.068 $\pm$ 0.001 & 0.069 $\pm$ 0.002 & 0.066 $\pm$ 0.001 \\
+    KMNIST       & 0.072 $\pm$ 0.002 & \best{0.065 $\pm$ 0.002} & 0.067 $\pm$ 0.003 & 0.072 $\pm$ 0.002 \\
+    MNIST        & 0.069 $\pm$ 0.001 & \best{0.063 $\pm$ 0.001} & 0.064 $\pm$ 0.001 & 0.070 $\pm$ 0.001 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+We find that using GrOTM greatly increases accuracy when compared to the baseline weighted Tsetlin machine. We see the best results when using the pure weighted TM optimized by GrOTM.
+
+% TODO: regenerate the cross-dataset aggregate figure from the results-no-cyclic/
+% aggregates (the previous PNG included the dropped Cyclic method), then re-enable.
+% \begin{figure}[t]
+%   \centering
+%   \includegraphics[width=\linewidth]{cross_dataset_aggregate_plot_avg_last10_accuracy.png}
+%   \caption{Average last-10 test accuracy across datasets and methods.}
+%   \label{fig:cross-dataset-aggregate-accuracy}
+% \end{figure}
+
+\section{Conclusion}
+
+(Include limitations and future work here.)
+
+% \begin{appendices}
+
+% \input{appendix}
+
+%%=============================================%%
+%% For submissions to Nature Portfolio Journals %%
+%% please use the heading ``Extended Data''.   %%
+%%=============================================%%
+
+%%=============================================================%%
+%% Sample for another appendix section			       %%
+%%=============================================================%%
+
+%% \section{Example of another appendix section}\label{secA2}%
+%% Appendices may be used for helpful, supporting or essential material that would otherwise 
+%% clutter, break up or be distracting to the text. Appendices can consist of sections, figures, 
+%% tables and equations etc.
+
+%%===========================================================================================%%
+%% If you are submitting to one of the Nature Portfolio journals, using the eJP submission   %%
+%% system, please include the references within the manuscript file itself. You may do this  %%
+%% by copying the reference list from your .bbl file, paste it into the main manuscript .tex %%
+%% file, and delete the associated \verb+\bibliography+ commands.                            %%
+%%===========================================================================================%%
+
+
+\bibliography{references} % Assumes references.bib file
+%% if required, the content of .bbl file can be included here once bbl is generated
+%%\input sn-article.bbl
+
+\end{document}

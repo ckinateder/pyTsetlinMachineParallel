@@ -1,0 +1,3 @@
+dataset,total_epochs,T,s,method,n_seeds_total,n_available,baseline_test_accuracy_mean,baseline_test_accuracy_std,direct_continuous_test_accuracy_mean,direct_continuous_test_accuracy_std,direct_int_rounded_test_accuracy_mean,direct_int_rounded_test_accuracy_std,weight_resolution_gap_mean,weight_resolution_gap_std
+KMNIST,500,25,4.0,WTM-NN,25,25,73.1775,0.7679,80.3684,0.3405,75.2336,1.3788,5.1348,1.3775
+KMNIST,500,25,4.0,UTM-NN,25,25,68.0152,0.3655,71.7996,0.4245,68.2832,0.4039,3.5164,0.3239

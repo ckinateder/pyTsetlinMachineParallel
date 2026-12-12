@@ -1,0 +1,5 @@
+method,avg_last10_tm_accuracy,avg_tm_epoch_time_s,avg_last10_tm_test_time_s,total_train_time_s
+UTM,80.73,0.428,0.0647,213.8
+WTM,81.38,0.278,0.0685,138.86
+WTM-NN,84.68,0.282,0.0665,109.33
+UTM-NN,82.21,0.42,0.062,130.38

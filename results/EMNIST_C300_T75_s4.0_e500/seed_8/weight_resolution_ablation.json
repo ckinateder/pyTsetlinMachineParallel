@@ -1,0 +1,12 @@
+{
+  "native_WTM_weight_min": 1.0,
+  "native_WTM_weight_max": 88.0,
+  "WTM_baseline_test_accuracy": 80.97259615384615,
+  "WTM-NN_direct_continuous_test_accuracy": 85.28365384615385,
+  "WTM-NN_direct_int_rounded_test_accuracy": 84.61538461538461,
+  "WTM-NN_weight_resolution_gap": 0.6682692307692406,
+  "UTM_baseline_test_accuracy": 73.29375,
+  "UTM-NN_direct_continuous_test_accuracy": 78.46634615384616,
+  "UTM-NN_direct_int_rounded_test_accuracy": 73.46153846153847,
+  "UTM-NN_weight_resolution_gap": 5.004807692307693
+}

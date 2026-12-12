@@ -1,0 +1,5 @@
+dataset,total_epochs,T,s,split_point,val_fraction,method,n_seeds,avg_last10_tm_accuracy_mean,avg_last10_tm_accuracy_std,avg_tm_epoch_time_s_mean,avg_tm_epoch_time_s_std,avg_last10_tm_test_time_s_mean,avg_last10_tm_test_time_s_std,total_train_time_s_mean,total_train_time_s_std
+EMNIST,500,75,4.0,0.3,0.1,UTM,25,73.2248,0.1114,2.3971,0.0422,0.7781,0.0114,1198.54,21.08
+EMNIST,500,75,4.0,0.3,0.1,WTM,25,80.4453,0.3308,0.8518,0.0116,0.7585,0.0192,425.9,5.79
+EMNIST,500,75,4.0,0.3,0.1,WTM-NN,25,85.3346,0.1369,0.9268,0.0189,0.7644,0.0427,335.86,36.3
+EMNIST,500,75,4.0,0.3,0.1,UTM-NN,25,78.5854,0.176,2.4066,0.1176,0.7989,0.0611,546.41,18.29

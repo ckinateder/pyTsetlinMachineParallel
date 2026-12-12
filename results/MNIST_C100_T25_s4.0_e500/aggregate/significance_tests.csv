@@ -1,0 +1,3 @@
+dataset,total_epochs,T,s,treatment_method,base_method,n_pairs,treatment_mean,base_mean,mean_diff,std_diff,ttest_statistic,ttest_pvalue,wilcoxon_statistic,wilcoxon_pvalue,wilcoxon_note
+MNIST,500,25,4.0,WTM-NN,WTM,25,95.9799,93.5688,2.4111,0.3214,37.50683847412731,8.06164040652425e-23,0.0,5.960464477539063e-08,
+MNIST,500,25,4.0,UTM-NN,UTM,25,92.8061,91.1262,1.6798,0.2028,41.42135225434987,7.706413897698396e-24,0.0,5.960464477539063e-08,

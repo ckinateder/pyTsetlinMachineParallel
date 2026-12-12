@@ -196,7 +196,7 @@ where $\rho_j \in \{-1,+1\}$ is the clause polarity and $\ell_k(x)$ is the logit
            where $\ell_k(Z) = \sum_j \rho_j \exp(\theta_{k,j})\, Z_j$
     \State Rescale $\hat{W} \gets \exp(\theta) \cdot \dfrac{0.95\, T}{\max |\ell(Z_{val})|}$,
            load $\hat{W}$ into a copy of the base TM, and evaluate it on $(X_{val}, y_{val})$
-    \State \If{validation accuracy exceeds $\mathrm{acc}^{*}$}
+    \If{validation accuracy exceeds $\mathrm{acc}^{*}$}
            $\theta^{*} \gets \theta$; \quad $\mathrm{acc}^{*} \gets$ validation accuracy
     \EndIf
 \EndFor
@@ -207,7 +207,7 @@ where $\rho_j \in \{-1,+1\}$ is the clause polarity and $\ell_k(x)$ is the logit
 \end{algorithmic}
 \end{algorithm}
 
-All experiments are conducted using a parallel Tsetlin Machine implementation~\footnote{https://github.com/ckinateder/pyTsetlinMachineParallel}. Note that the TM weights are floats, not integers.
+All experiments are conducted using a parallel Tsetlin Machine implementation~\footnote{https://github.com/ckinateder/pyTsetlinMachineParallel}. Native WTM weights are positive integers (increments of $\pm 1$ with a floor of 1), whereas the weights fitted by GrOTM are real-valued; the implementation supports real-valued weights at inference.
 
 \paragraph{Validation split.}
 Within each run, the full training set is shuffled once with the run's seed and the first 10\% is held out as a validation split; the remaining $\approx 90\%$ is used to train all methods, so every comparison is made on identical data. The validation split serves exactly two purposes: (i) selecting the NN head's best checkpoint, judged by the validation accuracy of a copy of the frozen TM loaded with the rescaled weights, and (ii) calibrating the rescale factor so that no class sum exceeds the TM's voting threshold $T$. The test set is used only to record the reported accuracies; it is never used for training, checkpoint selection, or rescaling.
@@ -258,20 +258,22 @@ Aggregate results are the average of the final ten records on each seed.
 All accuracies are reported on the test set, which is never used for training or model selection; checkpoint selection and weight rescaling in the NN phase use the held-out validation split described in Section~\ref{sec:methodology}.
 Accuracy during the neural network phase is always recorded using the TM (after scaled weights have been copied), so that the method of measurement between all phases remains static.
 
+\textbf{Training details.} The head is trained with AdamW (learning rate $\eta = 10^{-2}$, batch size $B = 512$, weight decay 0) and $\lambda = 10^{-5}$, where the penalty $\|\theta - \theta_0\|^2$ is summed over all weights and the class bias is fixed at zero. No clamp is applied during head training; saturation of the TM's class-sum clamp at inference is avoided by the rescaling step. All TMs use 8 state bits and $T = C/4$. Seed $i$ uses RNG seed $1000 + i$ and a fresh shuffle of the training order; because the C extension's random number generators cannot be seeded and training is multithreaded, individual TM runs are not bit-reproducible. Reported $\pm$ values are sample standard deviations ($n-1$) across the 25 seeds.
+
 \subsection{Accuracy and Performance Analysis} \label{sec:trapa}
 
 \begin{table}[t]
   \centering
-  \caption{Avg Last-10 TM Accuracy (\%) across datasets and methods.}
+  \caption{Avg Last-10 TM Accuracy (\%) across datasets and methods (mean $\pm$ std over 25 seeds).}
   \label{tab:cross-dataset-accuracy}
   \begin{tabular}{l|cccc}
     \toprule
     Dataset & UTM & WTM & WTM-NN & UTM-NN \\
     \midrule
-    EMNIST       & 73.2 $\pm$ 0.18 & 80.7 $\pm$ 0.58 & \best{85.7 $\pm$ 0.21} & 78.6 $\pm$ 0.15 \\
-    FashionMNIST & 80.7 $\pm$ 0.18 & 81.4 $\pm$ 0.63 & \best{84.5 $\pm$ 0.27} & 82.3 $\pm$ 0.21 \\
-    KMNIST       & 68.1 $\pm$ 0.38 & 73.7 $\pm$ 1.46 & \best{80.7 $\pm$ 0.38} & 71.8 $\pm$ 0.39 \\
-    MNIST        & 91.1 $\pm$ 0.13 & 93.7 $\pm$ 0.49 & \best{96.0 $\pm$ 0.20} & 92.9 $\pm$ 0.12 \\
+    EMNIST       & 73.2 $\pm$ 0.11 & 80.4 $\pm$ 0.33 & \best{85.3 $\pm$ 0.14} & 78.6 $\pm$ 0.18 \\
+    FashionMNIST & 80.6 $\pm$ 0.15 & 81.4 $\pm$ 0.27 & \best{84.5 $\pm$ 0.26} & 82.3 $\pm$ 0.21 \\
+    KMNIST       & 68.0 $\pm$ 0.37 & 73.2 $\pm$ 0.77 & \best{80.4 $\pm$ 0.34} & 71.8 $\pm$ 0.40 \\
+    MNIST        & 91.1 $\pm$ 0.13 & 93.6 $\pm$ 0.29 & \best{96.0 $\pm$ 0.13} & 92.8 $\pm$ 0.16 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -279,16 +281,16 @@ Accuracy during the neural network phase is always recorded using the TM (after 
 
 \begin{table}[t]
   \centering
-  \caption{Avg Last-10 TM Inference Time (s) across datasets and methods.}
+  \caption{Avg Last-10 TM Inference Time (s) across datasets and methods (mean $\pm$ std over 25 seeds).}
   \label{tab:cross-dataset-inference-time}
   \begin{tabular}{l|cccc}
     \toprule
     Dataset & UTM & WTM & WTM-NN & UTM-NN \\
     \midrule
-    EMNIST       & 0.781 $\pm$ 0.022 & \best{0.758 $\pm$ 0.017} & 0.802 $\pm$ 0.048 & 0.823 $\pm$ 0.029 \\
-    FashionMNIST & \best{0.065 $\pm$ 0.001} & 0.068 $\pm$ 0.001 & 0.069 $\pm$ 0.002 & 0.066 $\pm$ 0.001 \\
-    KMNIST       & 0.072 $\pm$ 0.002 & \best{0.065 $\pm$ 0.002} & 0.067 $\pm$ 0.003 & 0.072 $\pm$ 0.002 \\
-    MNIST        & 0.069 $\pm$ 0.001 & \best{0.063 $\pm$ 0.001} & 0.064 $\pm$ 0.001 & 0.070 $\pm$ 0.001 \\
+    EMNIST       & 0.778 $\pm$ 0.011 & 0.759 $\pm$ 0.019 & 0.764 $\pm$ 0.043 & 0.799 $\pm$ 0.061 \\
+    FashionMNIST & 0.065 $\pm$ 0.001 & 0.068 $\pm$ 0.001 & 0.065 $\pm$ 0.002 & 0.063 $\pm$ 0.005 \\
+    KMNIST       & 0.072 $\pm$ 0.001 & 0.067 $\pm$ 0.007 & 0.063 $\pm$ 0.001 & 0.069 $\pm$ 0.002 \\
+    MNIST        & 0.068 $\pm$ 0.002 & 0.061 $\pm$ 0.002 & 0.059 $\pm$ 0.002 & 0.064 $\pm$ 0.001 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -296,18 +298,118 @@ Accuracy during the neural network phase is always recorded using the TM (after 
 
 We find that using GrOTM greatly increases accuracy when compared to the baseline weighted Tsetlin machine. We see the best results when using the pure weighted TM optimized by GrOTM.
 
-% TODO: regenerate the cross-dataset aggregate figure from the results-no-cyclic/
-% aggregates (the previous PNG included the dropped Cyclic method), then re-enable.
-% \begin{figure}[t]
-%   \centering
-%   \includegraphics[width=\linewidth]{cross_dataset_aggregate_plot_avg_last10_accuracy.png}
-%   \caption{Average last-10 test accuracy across datasets and methods.}
-%   \label{fig:cross-dataset-aggregate-accuracy}
-% \end{figure}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{../results/cross_dataset/cross_dataset_aggregate_plot_avg_last10_accuracy.png}
+  \caption{Average last-10 test accuracy across datasets and methods (mean $\pm$ 1 std over 25 seeds).}
+  \label{fig:cross-dataset-aggregate-accuracy}
+\end{figure}
+
+\subsection{Statistical Significance}
+
+\textcolor{red}{TODO (outline below): write this subsection.}
+
+% OUTLINE -- Statistical significance (about one paragraph + optional small table)
+% Main point: every GrOTM gain is real, not seed noise.
+%  1. Test used: seed-matched paired t-test (primary) and Wilcoxon signed-rank (secondary),
+%     n = 25 seeds per dataset. Pairing is justified because seed i's WTM / WTM-NN (and
+%     UTM / UTM-NN) share the same shuffled train/val split and the same epoch-150 checkpoint.
+%  2. Pairs tested: WTM-NN vs WTM and UTM-NN vs UTM, on each of 4 datasets = 8 comparisons.
+%  3. Result: paired t-test p < 1e-20 in all 8. Wilcoxon p = 6e-8 in all 8, which is the
+%     smallest value possible at n = 25, i.e. every single seed improved on every dataset.
+%  4. Effect sizes (mean paired diff, points of accuracy):
+%       WTM-NN - WTM:  MNIST +2.4, FashionMNIST +3.2, EMNIST +4.9, KMNIST +7.2
+%       UTM-NN - UTM:  MNIST +1.7, FashionMNIST +1.7, EMNIST +5.4, KMNIST +3.8
+%     Cite the numbers instead of "greatly increases" in the paragraph above the figure.
+%     Source: results/cross_dataset/significance.csv.
+%  5. One sentence: a multiple-comparison correction (e.g. Holm) would not change any
+%     conclusion at these p-values.
+%  6. Inference time (Table 4): differences are within noise, and the deployed model is a plain
+%     WTM, so there is no inference overhead by construction. Say so in one sentence; don't
+%     claim a winner.
+%  7. Optional: training cost. NN epochs are much cheaper than TM epochs, so the wall-clock
+%     curves (plot_aggregate_per_epoch_accuracy_by_time.png in each dataset's aggregate/ dir)
+%     support the "equal compute" argument. Only include if you want a compute-fairness claim.
+%  8. Don't say: anything about datasets, hyperparameters or models outside this setup.
+
+\subsection{Weight-Resolution Ablation}
+
+\textcolor{red}{TODO (outline below): write this subsection.}
+
+\begin{table}[t]
+  \centering
+  \caption{Weight-resolution ablation: test accuracy (\%, mean $\pm$ std over 25 seeds) of the base TM, of the GrOTM weights as fitted (continuous), and of those weights rounded to the nearest integer with a floor of 1. Neither GrOTM column is rescaled. ``Gain kept'' is the share of the continuous gain over the base TM that remains after rounding.}
+  \label{tab:weight-resolution}
+  \begin{tabular}{ll|ccc|c}
+    \toprule
+    Dataset & Method & Base TM & Continuous & Int-rounded & Gain kept \\
+    \midrule
+    EMNIST       & WTM-NN & 80.4 $\pm$ 0.33 & 85.3 $\pm$ 0.61 & 84.5 $\pm$ 0.52 & 84\% \\
+                 & UTM-NN & 73.2 $\pm$ 0.11 & 78.6 $\pm$ 0.19 & 73.4 $\pm$ 0.18 & 4\% \\
+    \midrule
+    FashionMNIST & WTM-NN & 81.4 $\pm$ 0.27 & 84.6 $\pm$ 0.28 & 83.1 $\pm$ 0.36 & 55\% \\
+                 & UTM-NN & 80.6 $\pm$ 0.15 & 82.4 $\pm$ 0.22 & 80.9 $\pm$ 0.17 & 16\% \\
+    \midrule
+    KMNIST       & WTM-NN & 73.2 $\pm$ 0.77 & 80.4 $\pm$ 0.34 & 75.2 $\pm$ 1.38 & 29\% \\
+                 & UTM-NN & 68.0 $\pm$ 0.37 & 71.8 $\pm$ 0.42 & 68.3 $\pm$ 0.40 & 7\% \\
+    \midrule
+    MNIST        & WTM-NN & 93.6 $\pm$ 0.29 & 96.0 $\pm$ 0.15 & 95.2 $\pm$ 0.26 & 67\% \\
+                 & UTM-NN & 91.1 $\pm$ 0.13 & 92.8 $\pm$ 0.15 & 91.4 $\pm$ 0.19 & 18\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% OUTLINE -- Weight-resolution ablation (one paragraph + one table, maybe a figure)
+% Question it answers: how much of the gain depends on real-valued (fine-grained) weights?
+%  1. Setup: take the fitted NN weights, put them on the frozen base TM two ways with NO
+%     rescaling: as fitted ("continuous"), and rounded to the nearest integer with floor 1
+%     ("int-rounded", the domain native updates live in). Compare to the base TM's own accuracy.
+%  2. Key framing (your argument): native updates move every weight by a fixed +-1 step, and
+%     any fixed step is equivalent to rescaling the threshold T. So native training can never
+%     reach finer weight ratios; only a state-dependent step (which gradient descent provides)
+%     can. So "gain from real-valued weights" IS "gain from gradient descent" here, not a
+%     competing explanation. Present the ablation as characterizing the mechanism.
+%  3. Table: Dataset x {WTM-NN, UTM-NN} with columns base / continuous / int-rounded.
+%     Means over 25 seeds:
+%       EMNIST  WTM-NN: 80.4 / 85.3 / 84.5    UTM-NN: 73.2 / 78.6 / 73.4
+%       Fashion WTM-NN: 81.4 / 84.6 / 83.1    UTM-NN: 80.6 / 82.4 / 80.9
+%       KMNIST  WTM-NN: 73.2 / 80.4 / 75.2    UTM-NN: 68.0 / 71.8 / 68.3
+%       MNIST   WTM-NN: 93.6 / 96.0 / 95.2    UTM-NN: 91.1 / 92.8 / 91.4
+%     (source: results-no-cyclic/<dataset>/aggregate/weight_resolution_ablation_aggregate.csv)
+%  4. Takeaways to state:
+%       - UTM-NN: almost all of the gain disappears under rounding (4-18% survives). An
+%         unweighted TM has no native way to learn weights, so the gain is entirely from
+%         adding fine-grained weights.
+%       - WTM-NN: part of the gain survives (29-84%), most on EMNIST and MNIST, least on KMNIST.
+%         Native weights span roughly 1-69, so WTM-NN weights are larger and survive rounding better.
+%  5. Caveat to state honestly: the rounding is applied to raw weights with no upscaling, so
+%     it is a crude test, harsher on small weights (UTM-NN starts at 1).
+%  6. Don't say: that the gain is "just precision" or "not from gradient descent" (see point 2).
 
 \section{Conclusion}
 
-(Include limitations and future work here.)
+\textcolor{red}{TODO (outline below): write the conclusion.}
+
+% OUTLINE -- Conclusion (about 3 short paragraphs)
+%  P1. Summary: GrOTM fits clause weights by gradient descent on a frozen TM's clause outputs,
+%      then copies them back. Result: +2.4 to +7.2 points over WTM and +1.7 to +5.4 over UTM
+%      across 4 datasets, significant on all 25 seeds, with no inference overhead and the
+%      deployed model still a plain WTM.
+%  P2. What the ablation adds (one or two sentences): the gain depends on real-valued weights,
+%      which native fixed-step updates cannot reach.
+%  P3. Limitations (be explicit, these are honest and expected by reviewers):
+%       - Hyperparameters (C, T, s) fixed per dataset, not tuned per method; absolute accuracies
+%         are not SOTA claims.
+%       - Single split point (0.3), not swept; size of the gain may depend on it.
+%       - Four image datasets, 784 binarized features each; nothing on text, tabular or larger inputs.
+%       - Interpretability is argued, not measured (no weight-sparsity or clause-level metric).
+%         Either add a measurement or soften "retains interpretability" in the abstract/intro.
+%       - TM training is not bit-reproducible (unseedable C RNG, multithreading).
+%       - Alternating TM/NN phases gave no benefit (mentioned in Experiment Design).
+%  P4. Future work (pick 2-3): sweep the split point and train/hand-off schedules; per-method
+%      hyperparameter tuning; measure interpretability (e.g. weight distribution, sparsity);
+%      other data types and larger clause counts (gains were reported to shrink as C grows);
+%      per-class accuracy breakdown.
 
 % \begin{appendices}
 

@@ -11,5 +11,14 @@ settings.local.json
 .venv/
 514-results/
 sample-results/
-results-no-cyclic/
 trash
+
+# LaTeX build output
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/main.pdf

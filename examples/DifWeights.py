@@ -216,7 +216,7 @@ BASE_METHOD_OF: dict[str, str] = dict(SIGNIFICANCE_PAIRS)
 BASE_SEED = 1000
 
 # Root output directory for the sweep in __main__.
-RESULTS_DIR = "results-no-cyclic"
+RESULTS_DIR = "results"
 
 
 def seed_everything(seed: int) -> None:
@@ -1795,5 +1795,10 @@ if __name__ == "__main__":
             dataset_name=dataset.name, C=C, T=T, s=s,
         )
         logger.info(f"=== Dataset {dataset_idx}/{len(pairs)}: {dataset.name} aggregated -> {aggregate_dir} ===")
+
+    # Cross-dataset tables, significance CSV and paper figure (reads the per-seed files just written).
+    from cross_dataset_report import write_cross_dataset_report
+    cross_dataset_dir = write_cross_dataset_report(RESULTS_DIR)
+    logger.info(f"Cross-dataset report saved to {cross_dataset_dir}")
 
     logger.info(f"Sweep complete: {len(pairs)} datasets in {(perf_counter() - sweep_start) / 60:.1f} min")

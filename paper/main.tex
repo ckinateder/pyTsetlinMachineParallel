@@ -112,14 +112,14 @@
 \author*[1]{\fnm{Calvin} \sur{Kinateder}}\email{calvinkinateder@gmail.com}
 %\equalcont{These authors contributed equally to this work.}
 
-\affil*[1]{\orgdiv{Dept. of Computer Science}, \orgname{University of Cincinnati}, \orgaddress{\street{2600 Clifton Ave}, \city{Cincinnati}, \postcode{45221}, \state{OH}, \country{USA}}}
+\affil*[1]{\orgdiv{Electronic Warfare \& Systems}, \orgname{SRC, Inc.}, \orgaddress{\country{USA}}}
 
 %%==================================%%
 %% Sample for unstructured abstract %%
 %%==================================%%
 
 \abstract{
-	The Weighted Tsetlin Machine (WTM) is a propositional logic learning algorithm used for machine learning tasks. WTMs combine the boolean clause-based learning found in vanilla Tsetlin Machines with real-valued weights to assign numerical importance to each learned clause. In this paper, we propose a novel method that combines both differentiable learning with the standard Type I and Type II feedback standard to vanilla TMs. This hybrid technique utilizes gradient descent to optimize clause weights, greatly increasing accuracy when compared to baseline WTMs of the same size. Most importantly, our approach retains the interpretability and footprint of standard WTMs, allowing our trained models to be a drop-in replacement for any WTM at inference time.
+	The Weighted Tsetlin Machine (WTM) is a propositional logic learning algorithm used for machine learning tasks. WTMs combine the boolean clause-based learning found in vanilla Tsetlin Machines with per-clause weights to assign numerical importance to each learned clause. In this paper, we propose a novel method that combines differentiable learning with the standard Type I and Type II feedback used to train vanilla TMs. This hybrid technique utilizes gradient descent to optimize clause weights, greatly increasing accuracy when compared to baseline WTMs of the same size. Most importantly, our approach retains the interpretability and footprint of standard WTMs, allowing our trained models to be a drop-in replacement for any WTM at inference time.
 }
 
 %%================================%%
@@ -148,9 +148,9 @@
 
 The Tsetlin Machine (TM)~\cite{granmo2018tsetlin} is a propositional logic learning algorithm
 that constructs human-interpretable conjunctive clauses from binarized input. The Weighted
-Tsetlin Machine (WTM)~\cite{phoulady2019weighted} extends this by assigning real-valued
-importance weights to each clause, trained via Type I and Type II feedback. These weights are
-clamped to a threshold $T$, enforcing an upper bound on each clause's contribution and providing
+Tsetlin Machine (WTM)~\cite{phoulady2019weighted} extends this by assigning an importance
+weight to each clause, updated in fixed integer increments via Type I and Type II feedback. The weighted
+clause votes for each class are summed and clamped to $[-T, T]$, bounding any one class's total vote and providing
 a tunable sensitivity parameter. Prior work has explored improving TM accuracy while preserving
 interpretability through methods such as knowledge distillation~\cite{KINATEDER2026133605};
 GrOTM pursues the same goal through gradient-based weight optimization.
@@ -191,7 +191,7 @@ where $\rho_j \in \{-1,+1\}$ is the clause polarity and $\ell_k(x)$ is the logit
          $\theta_0 \gets \mathbf{0}$ (uniform weights) for an unweighted base; set $\theta \gets \theta_0$
 \State Set $\theta^{*} \gets \theta$ and $\mathrm{acc}^{*} \gets 0$
 \For{$e = 1$ \textbf{to} $E_{NN}$}
-    \State Take an AdamW step on $\theta$ (learning rate $\eta$, batch $B$) minimizing
+    \State Run one epoch of AdamW on $\theta$ (learning rate $\eta$, minibatches of size $B$) minimizing
            $\mathcal{L}(\theta) = \mathrm{CE}(\ell(Z_{tr}),\, y_{tr}) + \lambda\,\|\theta - \theta_0\|^2$,
            where $\ell_k(Z) = \sum_j \rho_j \exp(\theta_{k,j})\, Z_j$
     \State Rescale $\hat{W} \gets \exp(\theta) \cdot \dfrac{0.95\, T}{\max |\ell(Z_{val})|}$,
@@ -220,7 +220,7 @@ We use four standard benchmark datasets: MNIST, KMNIST, EMNIST, and FashionMNIST
 
 \begin{table}
 	\centering
-	\caption{Dataset Information}
+	\caption{Dataset Information. $|X_{train}|$ is the full training set, before the 10\% validation hold-out.}
 	\begin{tabular}{l|ccccc}
     \toprule
 		Dataset & $|X_{train}|$ & $|X_{test}|$ & $|L|$ & $\zeta$ & Type\\
@@ -252,7 +252,7 @@ We use four standard benchmark datasets: MNIST, KMNIST, EMNIST, and FashionMNIST
 \end{table}
 
 To structure this experiment, we test out four different scenarios per dataset. We gather accuracies for pure unweighted TM (a), baseline weighted TM (b), weighted TM optimized with GrOTM (c), and unweighted TM optimized with GrOTM (d).
-C and D train the TM for $0.3\times 500 = 150$ epochs, then the weights are frozen, clause activations generated, and trained on the NN for the remaining $(1-0.3)\times 500 = 350$ epochs. Note that the only difference between the two is that, when C starts the NN training phase, weight learning in the TM phase has impacted clause retention, whereas in D it has not. We also tried alternating TM and NN phases (five cycles of 50 epochs each) and found no improvement over a single handoff, so that variant is omitted.
+Scenarios (c) and (d) train the TM for $0.3\times 500 = 150$ epochs, then the TM is frozen, clause activations generated, and the NN trained on them for the remaining $(1-0.3)\times 500 = 350$ epochs. Note that the only difference between the two is that, when (c) starts the NN training phase, weight learning in the TM phase has impacted clause retention, whereas in (d) it has not. We also tried alternating TM and NN phases (five cycles of 50 epochs each) and found no improvement over a single handoff, so that variant is omitted.
 
 Aggregate results are the average of the final ten records on each seed. 
 All accuracies are reported on the test set, which is never used for training or model selection; checkpoint selection and weight rescaling in the NN phase use the held-out validation split described in Section~\ref{sec:methodology}.
@@ -300,7 +300,7 @@ We find that using GrOTM greatly increases accuracy when compared to the baselin
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{../results/cross_dataset/cross_dataset_aggregate_plot_avg_last10_accuracy.png}
+  \includegraphics[width=\linewidth]{cross_dataset_aggregate_plot_avg_last10_accuracy.png}
   \caption{Average last-10 test accuracy across datasets and methods (mean $\pm$ 1 std over 25 seeds).}
   \label{fig:cross-dataset-aggregate-accuracy}
 \end{figure}
@@ -338,7 +338,7 @@ We find that using GrOTM greatly increases accuracy when compared to the baselin
 
 \begin{table}[t]
   \centering
-  \caption{Weight-resolution ablation: test accuracy (\%, mean $\pm$ std over 25 seeds) of the base TM, of the GrOTM weights as fitted (continuous), and of those weights rounded to the nearest integer with a floor of 1. Neither GrOTM column is rescaled. ``Gain kept'' is the share of the continuous gain over the base TM that remains after rounding.}
+  \caption{Weight-resolution ablation: test accuracy (\%, mean $\pm$ std over 25 seeds) of the base TM, of the GrOTM weights as fitted (continuous), and of those weights rounded to the nearest integer with a floor of 1. Neither GrOTM column is rescaled, so the continuous values differ slightly from the rescaled WTM-NN and UTM-NN accuracies in Table~\ref{tab:cross-dataset-accuracy}. ``Gain kept'' is the share of the continuous gain over the base TM that remains after rounding.}
   \label{tab:weight-resolution}
   \begin{tabular}{ll|ccc|c}
     \toprule

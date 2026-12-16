@@ -1,3 +1,3 @@
-dataset,total_epochs,T,s,treatment_method,base_method,n_pairs,treatment_mean,base_mean,mean_diff,std_diff,ttest_statistic,ttest_pvalue,wilcoxon_statistic,wilcoxon_pvalue,wilcoxon_note
-FashionMNIST,500,25,4.0,WTM-NN,WTM,25,84.5411,81.3782,3.163,0.3094,51.11216453482797,5.241288556092737e-26,0.0,5.960464477539063e-08,
-FashionMNIST,500,25,4.0,UTM-NN,UTM,25,82.3488,80.6374,1.7114,0.2773,30.85920395469495,7.941141174438652e-21,0.0,5.960464477539063e-08,
+dataset,total_epochs,T,s,treatment_method,base_method,n_pairs,treatment_mean,base_mean,mean_diff,std_diff,ttest_statistic,ttest_pvalue
+FashionMNIST,500,25,4.0,WTM-NN,WTM,25,84.5411,81.3782,3.163,0.3094,51.11216453482797,5.241288556092737e-26
+FashionMNIST,500,25,4.0,UTM-NN,UTM,25,82.3488,80.6374,1.7114,0.2773,30.85920395469495,7.941141174438652e-21

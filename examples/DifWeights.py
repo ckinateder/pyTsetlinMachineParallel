@@ -67,7 +67,7 @@ does as of this pass, not a fixed protocol):
     but means absolute accuracy numbers are not necessarily hyperparameter-optimal
     and should not be quoted as SOTA comparisons without further tuning.
 
-    Seeds and reproducibility. n_seeds independent runs per dataset (5 in the
+    Seeds and reproducibility. n_seeds independent runs per dataset (25 in the
     configured sweep), each seeded (BASE_SEED + i) across Python/NumPy/PyTorch RNGs
     plus a fresh shuffle of the training-set order (see seed_everything). The C
     extension's own RNGs (a PCG generator in fast_rand.h, libc rand() for the
@@ -88,13 +88,8 @@ does as of this pass, not a fixed protocol):
     (WTM-NN vs. WTM; UTM-NN vs. UTM), a PAIRED comparison matched by seed index (seed
     i's two runs share the same train/val split and the same checkpoint, so pairing
     -- not comparing independent groups -- is the statistically correct test): a
-    paired t-test (primary) and Wilcoxon signed-rank (secondary, non-parametric) on
-    the n_seeds avg-last-10 accuracy values. IMPORTANT CAVEAT: at n_seeds = 5,
-    Wilcoxon's minimum achievable two-sided p-value is 0.0625 -- it cannot itself
-    report significance at this sample size regardless of effect size, so treat it as
-    supporting evidence (direction of every seed agreeing) rather than the primary
-    claim; the paired t-test and the raw mean_diff/std_diff are more informative at
-    this n. No multiple-comparison correction is currently applied across the
+    paired t-test on the n_seeds avg-last-10 accuracy values, reported alongside the
+    raw mean_diff/std_diff. No multiple-comparison correction is currently applied across the
     (up to) 8 tests run in a full 4-dataset sweep -- add one (e.g. Holm-Bonferroni)
     before reporting all of them together as independent findings.
 
@@ -120,8 +115,8 @@ does as of this pass, not a fixed protocol):
 
     Known limitations to disclose in the paper (not fixed by this pass; see prior
     review discussion in this project for the full list): hyperparameters are fixed
-    per dataset rather than tuned per method; n_seeds = 5 is a small sample for the
-    paired tests above; TM training is not bit-reproducible (see Seeds above); no
+    per dataset rather than tuned per method; n_seeds = 25 is adequate for the paired
+    tests above but covers only one hyperparameter setting per dataset; TM training is not bit-reproducible (see Seeds above); no
     per-class accuracy breakdown is computed; no interpretability/weight-sparsity
     metric is computed, despite the TM's interpretability being the usual motivation
     for preferring it over a black-box model -- if the paper's claim rests on the TM
@@ -139,6 +134,11 @@ OUTPUT LAYOUT:
                                   significance_tests.csv,
                                   weight_resolution_ablation_aggregate.csv,
                                   six plot_aggregate_*.png
+    results/cross_dataset/        paper-ready rollup across all datasets, written when the sweep
+                                  ends (see write_cross_dataset_report): significance.csv,
+                                  table_{accuracy,inference_time,training_time,ablation,significance}.tex,
+                                  cross_dataset_aggregate_plot_avg_last10_accuracy.png,
+                                  cross_dataset_per_epoch_accuracy.png
 
 HOW TO RUN:
     Must run inside the project's Docker container -- the C extension needs a Linux +
@@ -152,15 +152,19 @@ HOW TO RUN:
 
     Then, from the repo root inside the container:
         python examples/DifWeights.py
-    Runs the full sweep configured in __main__ (4 datasets x 5 seeds x 500 epochs by
-    default -- expect hours; a single 5-seed dataset config is on the order of tens of
-    minutes). A (dataset, config, seed) run already on disk (per_epoch_results.csv +
+    Runs the full sweep configured in __main__ (4 datasets x 25 seeds x 500 epochs by
+    default, runs shuffled together -- expect on the order of a day or more). A (dataset, config, seed) run already on disk (per_epoch_results.csv +
     summary_results.csv present) is skipped and just replotted on a re-run.
+        python examples/DifWeights.py --report-only
+    rebuilds only results/cross_dataset/ from the per-seed files already on disk (no training,
+    no per-seed replotting; completed seeds only, so it is also safe to run mid-sweep).
 """
 
+import glob
 import json
 import logging
 import random
+import sys
 from datetime import datetime, timezone
 from time import perf_counter
 from dataclasses import dataclass
@@ -597,28 +601,19 @@ def aggregate_significance_tests(
     statistically meaningful pairing.
 
     Per pair: reduces each seed's per_epoch_df to one avg-last-10 test_accuracy scalar per
-    method (same reduction as compute_summary_df / aggregate_experiment_results), then runs:
-      - scipy.stats.ttest_rel: paired t-test, the primary/more informative statistic here.
-      - scipy.stats.wilcoxon: paired non-parametric test, secondary robustness check only.
-        NOTE: with n_seeds=5 the minimum achievable two-sided wilcoxon p-value is 0.0625
-        (2**-4) -- it can never report p < 0.05 at this sample size, so treat it as
-        supporting evidence, not a pass/fail gate.
-    Also reports the raw paired differences (mean_diff, std_diff; ddof=1 via the
-    module-level _std) since at n=5 that is arguably more informative than either p-value.
+    method (same reduction as compute_summary_df / aggregate_experiment_results), then runs
+    scipy.stats.ttest_rel (paired t-test). Also reports the raw paired differences
+    (mean_diff, std_diff; ddof=1 via the module-level _std).
 
     Degenerate-input handling (must not crash a multi-hour sweep):
-      - n_pairs < 2: both tests are skipped; p-values are NaN, wilcoxon_note explains why.
+      - n_pairs < 2: the test is skipped; the statistic and p-value are NaN.
       - ttest_rel on zero-variance differences returns NaN statistic/p-value without
         raising (scipy's normal behavior, possibly with a RuntimeWarning) -- warnings are
         suppressed and the NaN is written as-is.
-      - wilcoxon raises ValueError when all paired differences are exactly zero (the
-        default zero-handling method requires at least one non-zero diff) -- caught,
-        wilcoxon_statistic/pvalue left NaN, wilcoxon_note set to the exception message.
 
     Writes one row per pair to {save_path}/significance_tests.csv with columns:
         dataset, total_epochs, T, s, treatment_method, base_method, n_pairs,
-        treatment_mean, base_mean, mean_diff, std_diff,
-        ttest_statistic, ttest_pvalue, wilcoxon_statistic, wilcoxon_pvalue, wilcoxon_note
+        treatment_mean, base_mean, mean_diff, std_diff, ttest_statistic, ttest_pvalue
     """
     os.makedirs(save_path, exist_ok=True)
     rows = []
@@ -632,21 +627,11 @@ def aggregate_significance_tests(
         n_pairs = len(diffs)
 
         ttest_stat, ttest_p = float("nan"), float("nan")
-        wilcoxon_stat, wilcoxon_p, wilcoxon_note = float("nan"), float("nan"), ""
         if n_pairs >= 2:
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
                 tres = stats.ttest_rel(treat_arr, base_arr)
             ttest_stat, ttest_p = float(tres.statistic), float(tres.pvalue)
-            try:
-                with warnings.catch_warnings():
-                    warnings.simplefilter("ignore")
-                    wres = stats.wilcoxon(treat_arr, base_arr)
-                wilcoxon_stat, wilcoxon_p = float(wres.statistic), float(wres.pvalue)
-            except ValueError as e:
-                wilcoxon_note = str(e)
-        else:
-            wilcoxon_note = "n_pairs < 2, skipped"
 
         rows.append({
             "dataset": dataset_name, "total_epochs": total_epochs, "T": T, "s": s,
@@ -656,8 +641,6 @@ def aggregate_significance_tests(
             "mean_diff": round(float(np.mean(diffs)), 4) if n_pairs else float("nan"),
             "std_diff": round(_std(list(diffs)), 4),
             "ttest_statistic": ttest_stat, "ttest_pvalue": ttest_p,
-            "wilcoxon_statistic": wilcoxon_stat, "wilcoxon_pvalue": wilcoxon_p,
-            "wilcoxon_note": wilcoxon_note,
         })
 
     df = pd.DataFrame(rows)
@@ -1365,6 +1348,198 @@ def write_aggregate_plots(
     logger.info(f"Saved {len(saved)} aggregate plots to {aggregate_dir}: {', '.join(saved)}")
 
 
+CROSS_DATASET_DIRNAME = "cross_dataset"
+ACCURACY_PLOT_FILENAME = "cross_dataset_aggregate_plot_avg_last10_accuracy.png"
+PER_EPOCH_PLOT_FILENAME = "cross_dataset_per_epoch_accuracy.png"
+DATASETS_PAPER_ORDER = ("EMNIST", "FashionMNIST", "KMNIST", "MNIST")  # row order of the paper's tables
+
+
+def _load_completed_seeds(results_dir: str, dataset: str) -> dict[int, pd.DataFrame]:
+    """seed index -> per-epoch frame, for seeds with both per_epoch_results.csv and summary_results.csv."""
+    seeds = {}
+    for run_dir in glob.glob(os.path.join(results_dir, f"{dataset}_C*_e*", f"{SEED_DIR_PREFIX}*")):
+        if all(os.path.isfile(os.path.join(run_dir, f)) for f in ("per_epoch_results.csv", "summary_results.csv")):
+            seeds[int(run_dir.rsplit("_", 1)[1])] = pd.read_csv(os.path.join(run_dir, "per_epoch_results.csv"))
+    return dict(sorted(seeds.items()))
+
+
+def _per_seed_last10(seeds: dict[int, pd.DataFrame], column: str) -> pd.DataFrame:
+    """rows = seed index, cols = method: mean of the last 10 recorded epochs of `column`."""
+    return pd.DataFrame({
+        i: {m: df[df["method"] == m][column].tail(10).mean() for m in METHODS_ORDERED} for i, df in seeds.items()
+    }).T
+
+
+def _plot_per_epoch_grid(all_seeds: dict[str, dict[int, pd.DataFrame]], out_path: str) -> None:
+    """2x2 panel of seed-averaged per-epoch test accuracy (+/- 1 sample std band), one panel per dataset.
+
+    UTM/WTM run natively for every epoch. WTM-NN/UTM-NN share those curves up to the hand-off epoch
+    (same checkpoint), so only their head-training phase is drawn, dashed, from the hand-off on.
+    """
+    with plt.rc_context({"font.family": "serif"}):
+        fig, axes = plt.subplots(2, 2, figsize=(10, 7), sharex=True)
+        for ax, ds in zip(axes.flat, DATASETS_PAPER_ORDER):
+            frames = pd.concat(all_seeds[ds].values())
+            nn_start = frames[(frames["method"] == "WTM-NN") & (frames["model_type"] == "nn")]["epoch"].min()
+            handoff = nn_start - 1  # last epoch trained natively before the head takes over
+            agg = frames.groupby(["method", "epoch"])["test_accuracy"].agg(["mean", "std"]).reset_index()
+            for m in ("UTM", "WTM", "UTM-NN", "WTM-NN"):
+                d = agg[agg["method"] == m]
+                nn_curve = m.endswith("-NN")
+                if nn_curve:
+                    d = d[d["epoch"] >= handoff]
+                ax.plot(d["epoch"], d["mean"], color=METHOD_COLORS[m], linewidth=1.3, linestyle="--" if nn_curve else "-")
+                ax.fill_between(d["epoch"], d["mean"] - d["std"], d["mean"] + d["std"], color=METHOD_COLORS[m], alpha=0.15, linewidth=0)
+            ax.axvline(handoff, color="black", linestyle=":", linewidth=1.0, alpha=0.5)
+            ax.set_title(f"{ds} (n={len(all_seeds[ds])} seeds)", fontsize=11)
+            ax.grid(True, alpha=0.3)
+            ax.set_axisbelow(True)
+        for ax in axes[1]:
+            ax.set_xlabel("Epoch")
+        for ax in axes[:, 0]:
+            ax.set_ylabel("Test Accuracy (%)")
+        handles = [Line2D([0], [0], color=METHOD_COLORS[m], linewidth=1.5, label=m) for m in METHODS_ORDERED] + [
+            Line2D([0], [0], color="black", linestyle="-", label="Native TM training"),
+            Line2D([0], [0], color="black", linestyle="--", label="Weight-head training"),
+            Line2D([0], [0], color="black", linestyle=":", alpha=0.5, label="Hand-off"),
+        ]
+        fig.legend(handles=handles, loc="lower center", ncol=7, fontsize=9, frameon=False)
+        fig.tight_layout(rect=(0, 0.05, 1, 1))
+        fig.savefig(out_path, dpi=200, bbox_inches="tight")
+        plt.close(fig)
+
+
+def write_cross_dataset_report(results_dir: str) -> str:
+    """
+    Paper-ready outputs across all datasets, written to <results_dir>/cross_dataset/ (returned).
+    Reads the per-seed files run_experiment wrote, completed seeds only, so it can also be run
+    mid-sweep (python examples/DifWeights.py --report-only). Same reduction as the rest of this
+    module: one avg-last-10 value per seed and method, then mean +/- sample std (ddof=1) across seeds.
+
+    Writes: significance.csv (seed-matched paired t-test per dataset and pair, plus how many
+    seeds improved),
+    table_accuracy.tex / table_inference_time.tex / table_training_time.tex / table_ablation.tex /
+    table_significance.tex (LaTeX rows, ready to paste),
+    and the two paper figures (ACCURACY_PLOT_FILENAME, PER_EPOCH_PLOT_FILENAME).
+    """
+    out_dir = os.path.join(results_dir, CROSS_DATASET_DIRNAME)
+    os.makedirs(out_dir, exist_ok=True)
+    acc, inf, all_seeds = {}, {}, {}
+    for ds in DATASETS_PAPER_ORDER:
+        seeds = all_seeds[ds] = _load_completed_seeds(results_dir, ds)
+        acc[ds], inf[ds] = _per_seed_last10(seeds, "test_accuracy"), _per_seed_last10(seeds, "test_time")
+
+    # LaTeX rows. Accuracy bolds the best mean; inference time is left unbolded (differences are noise).
+    for name, data, fmt, bold in (
+        ("accuracy", acc, "{:.1f} $\\pm$ {:.2f}", True),
+        ("inference_time", inf, "{:.3f} $\\pm$ {:.3f}", False),
+    ):
+        lines = []
+        for ds in DATASETS_PAPER_ORDER:
+            means, stds = data[ds].mean(), data[ds].std(ddof=1)
+            top = max(means[m] for m in METHODS_ORDERED)
+            cells = [
+                ("\\best{%s}" if bold and means[m] == top else "%s") % fmt.format(means[m], stds[m])
+                for m in METHODS_ORDERED
+            ]
+            lines.append(f"    {ds:<12} & " + " & ".join(cells) + " \\\\")
+        with open(os.path.join(out_dir, f"table_{name}.tex"), "w") as f:
+            f.write("\n".join(lines) + "\n")
+
+    # Paired tests (seed-matched), one row per dataset and pair.
+    rows = []
+    for ds in DATASETS_PAPER_ORDER:
+        for treat, base in SIGNIFICANCE_PAIRS:
+            d = acc[ds][treat] - acc[ds][base]
+            rows.append({
+                "dataset": ds, "pair": f"{treat} vs {base}", "n": len(d), "mean_diff": d.mean(), "std_diff": d.std(ddof=1),
+                # relative gain over the base accuracy, and share of the base TM's errors removed
+                "rel_gain_pct": 100 * d.mean() / acc[ds][base].mean(),
+                "error_reduction_pct": 100 * d.mean() / (100 - acc[ds][base].mean()),
+                "n_improved": int((d > 0).sum()),
+                "ttest_p": stats.ttest_rel(acc[ds][treat], acc[ds][base]).pvalue,
+            })
+    sig = pd.DataFrame(rows)
+    sig.to_csv(os.path.join(out_dir, "significance.csv"), index=False)
+    print(sig.to_string(index=False, float_format=lambda x: f"{x:.3g}"))
+
+    # LaTeX rows for the significance table: mean paired difference +/- std (accuracy points),
+    # relative gain, error reduction, seeds improved, paired t-test p-value as m x 10^e.
+    lines = []
+    for ds in DATASETS_PAPER_ORDER:
+        for k, row in enumerate(sig[sig["dataset"] == ds].itertuples()):
+            mantissa, exponent = f"{row.ttest_p:.1e}".split("e")
+            lines.append(
+                f"    {ds if k == 0 else '':<12} & {row.pair.replace(' vs ', ' vs.\\ ')} & "
+                f"$+{row.mean_diff:.2f} \\pm {row.std_diff:.2f}$ & {row.rel_gain_pct:.1f}\\% & "
+                f"{row.error_reduction_pct:.0f}\\% & {row.n_improved}/{row.n} & "
+                f"${mantissa} \\times 10^{{{int(exponent)}}}$ \\\\"
+            )
+        if ds != DATASETS_PAPER_ORDER[-1]:
+            lines.append("    \\midrule")
+    with open(os.path.join(out_dir, "table_significance.tex"), "w") as f:
+        f.write("\n".join(lines) + "\n")
+
+    # Training-cost table: total training time per run (sum of per-epoch train_time over all of the
+    # method's epochs), mean +/- std over seeds. WTM-NN / UTM-NN include the native epochs they share
+    # with WTM / UTM. Excludes the one-time clause-activation computation and per-epoch rescale/validation.
+    lines = []
+    for ds in DATASETS_PAPER_ORDER:
+        totals = pd.DataFrame({
+            i: {m: df[df["method"] == m]["train_time"].sum() for m in METHODS_ORDERED} for i, df in all_seeds[ds].items()
+        }).T
+        cells = " & ".join(f"{totals[m].mean():.0f} $\\pm$ {totals[m].std(ddof=1):.0f}" for m in METHODS_ORDERED)
+        lines.append(f"    {ds:<12} & {cells} \\\\")
+    with open(os.path.join(out_dir, "table_training_time.tex"), "w") as f:
+        f.write("\n".join(lines) + "\n")
+
+    # Weight-resolution ablation table, from the per-seed JSONs. "Gain kept" is the share of the
+    # continuous-weight gain over the base TM that survives integer rounding.
+    lines = []
+    for ds in DATASETS_PAPER_ORDER:
+        paths = sorted(glob.glob(os.path.join(
+            results_dir, f"{ds}_C*_e*", f"{SEED_DIR_PREFIX}*", WEIGHT_RESOLUTION_ABLATION_FILENAME)))
+        runs = [json.load(open(p)) for p in paths]
+        for k, (treat, base) in enumerate(SIGNIFICANCE_PAIRS):
+            base_a, cont_a, int_a = (np.array([r[key] for r in runs]) for key in (
+                f"{base}_baseline_test_accuracy", f"{treat}_direct_continuous_test_accuracy",
+                f"{treat}_direct_int_rounded_test_accuracy"))
+            kept = 100 * (int_a.mean() - base_a.mean()) / (cont_a.mean() - base_a.mean())
+            cells = " & ".join(f"{a.mean():.1f} $\\pm$ {a.std(ddof=1):.2f}" for a in (base_a, cont_a, int_a))
+            lines.append(f"    {ds if k == 0 else '':<12} & {treat} & {cells} & {kept:.0f}\\% \\\\")
+        if ds != DATASETS_PAPER_ORDER[-1]:
+            lines.append("    \\midrule")
+    with open(os.path.join(out_dir, "table_ablation.tex"), "w") as f:
+        f.write("\n".join(lines) + "\n")
+
+    # Grouped bars: mean +/- 1 sample std across seeds.
+    with plt.rc_context({"font.family": "serif"}):
+        fig, ax = plt.subplots(figsize=(10, 5.5))
+        width = 0.2
+        for j, m in enumerate(METHODS_ORDERED):
+            means = [acc[ds][m].mean() for ds in DATASETS_PAPER_ORDER]
+            stds = [acc[ds][m].std(ddof=1) for ds in DATASETS_PAPER_ORDER]
+            x = np.arange(len(DATASETS_PAPER_ORDER)) + (j - 1.5) * width
+            bars = ax.bar(x, means, width, yerr=stds, capsize=3, color=METHOD_COLORS[m], label=m,
+                          error_kw={"ecolor": "#444444", "elinewidth": 1.0})
+            for bar, v, e in zip(bars, means, stds):
+                ax.text(bar.get_x() + bar.get_width() / 2, v + e, f"{v:.1f}", ha="center", va="bottom", fontsize=8)
+        ax.set_xticks(np.arange(len(DATASETS_PAPER_ORDER)))
+        ax.set_xticklabels([f"{ds}\n(n={len(acc[ds])} seeds)" for ds in DATASETS_PAPER_ORDER])
+        ax.set_ylabel("Avg Last-10 TM Accuracy (%)")
+        ax.set_ylim(55, 100)  # truncated: all bars sit in 68-96
+        ax.set_axisbelow(True)
+        ax.grid(True, alpha=0.3, axis="y")
+        ax.legend(loc="upper left", fontsize=9, ncol=4)
+        fig.savefig(os.path.join(out_dir, ACCURACY_PLOT_FILENAME), dpi=200, bbox_inches="tight")
+        plt.close(fig)
+
+    _plot_per_epoch_grid(all_seeds, os.path.join(out_dir, PER_EPOCH_PLOT_FILENAME))
+
+    logger.info(f"Cross-dataset report ({', '.join(f'{ds}: {len(acc[ds])} seeds' for ds in DATASETS_PAPER_ORDER)}) saved to {out_dir}")
+    return out_dir
+
+
 def replot_from_run_dir(run_dir: str) -> None:
     """Alias for write_result_plots_from_run_dir (reads only per_epoch CSV + metadata; not summary CSV)."""
     write_result_plots_from_run_dir(run_dir)
@@ -1701,6 +1876,10 @@ if __name__ == "__main__":
 
     """
 
+    if "--report-only" in sys.argv:
+        write_cross_dataset_report(RESULTS_DIR)
+        sys.exit(0)
+
     C = 400
     T = C // 4
     s = 4.0
@@ -1797,8 +1976,6 @@ if __name__ == "__main__":
         logger.info(f"=== Dataset {dataset_idx}/{len(pairs)}: {dataset.name} aggregated -> {aggregate_dir} ===")
 
     # Cross-dataset tables, significance CSV and paper figure (reads the per-seed files just written).
-    from cross_dataset_report import write_cross_dataset_report
-    cross_dataset_dir = write_cross_dataset_report(RESULTS_DIR)
-    logger.info(f"Cross-dataset report saved to {cross_dataset_dir}")
+    write_cross_dataset_report(RESULTS_DIR)
 
     logger.info(f"Sweep complete: {len(pairs)} datasets in {(perf_counter() - sweep_start) / 60:.1f} min")

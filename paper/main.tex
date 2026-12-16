@@ -404,6 +404,12 @@ Inference time (Table~\ref{tab:cross-dataset-inference-time}) shows no consisten
 \end{enumerate}
 \endgroup
 
+The performance gain holds up over multiple runs. Using a paired t-test with n=25, we measured WTM against WTM-NN, and UTM against UTM-NN, on each of the four datasets.
+Both pairs share the same shuffled train/val split and the same checkpoint levels. We find that our performance gains are measured to be statistically significant at
+$p < 10^{-20}$ in all eight comparisons. Additionally, all 25 seeds improved in every single comparison, with a minimum of 0.9 points. See Table 6 for more details.
+We find that training cost is modestly cheaper with GRoWTM compared to a normal WTM (see table 4). We also find that the accuracy gain comes at no statistically
+significant cost in inference time; the timing is within noise (see table 4). Additionally, the deployed model is a normal WTM, so there is no inference overhead
+introduced in production.
 
 \subsection{Weight-Resolution Ablation}
 

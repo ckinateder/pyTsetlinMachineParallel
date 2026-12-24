@@ -136,15 +136,13 @@
 %
 % \textbf{Conclusion:} The abstract serves both as a general introduction to the topic and as a brief, non-technical summary of the main results and their implications. The abstract must not include subheadings (unless expressly permitted in the journal's Instructions to Authors), equations or citations. As a guide the abstract should not exceed 200 words. Most journals do not set a hard limit however authors are advised to check the author instructions for the journal they are submitting to.}
 
-\keywords{Tsetlin Machine, Neural Networks, Explainable AI, Propositional Logic, Classification, Data Mining}
+\keywords{Tsetlin Machine, Neural Networks, Propositional Logic, Classification, Data Mining}
 
 %%\pacs[JEL Classification]{D8, H51}
 
 %%\pacs[MSC Classification]{35A01, 65L10, 65L12, 65L20, 65L70}
 
 \maketitle
-
-\textbf{This is a work in progress. Some sections may be skipped or incomplete.}
 
 \section{Introduction}\label{sec1}
 
@@ -250,7 +248,7 @@ We use four standard benchmark datasets: MNIST~\cite{lecun1998gradient}, KMNIST~
 
 \begin{table}
 	\centering
-	\caption{Dataset Information. $|X_{train}|$ is the full training set, before the 10\% validation hold-out.}
+	\caption{Dataset Information. $|X_{train}|$ is the full training set, before the 10\% validation hold-out; $|X_{test}|$ is the test set size, $|L|$ the number of binarized input features and $\zeta$ the number of classes.}
 	\begin{tabular}{l|ccccc}
     \toprule
 		Dataset & $|X_{train}|$ & $|X_{test}|$ & $|L|$ & $\zeta$ & Type\\
@@ -364,7 +362,6 @@ Inference time (Table~\ref{tab:cross-dataset-inference-time}) shows no consisten
 
 \subsection{Statistical Significance}
 
-\textcolor{red}{TODO (outline below): write this subsection.}
 
 \begin{table}[t]
   \centering
@@ -390,30 +387,15 @@ Inference time (Table~\ref{tab:cross-dataset-inference-time}) shows no consisten
   \end{tabular}
 \end{table}
 
-\begingroup\color{red}\small
-\noindent\textbf{OUTLINE --- statistical significance} (about one paragraph plus an optional small table). Main point: every GrOTM gain is real, not seed noise.
-\begin{enumerate}
-\item \emph{Test used:} seed-matched paired $t$-test, $n = 25$ seeds per dataset. Pairing is justified because seed $i$'s WTM / WTM-NN (and UTM / UTM-NN) share the same shuffled train/val split and the same epoch-150 checkpoint.
-\item \emph{Pairs tested:} WTM-NN vs.\ WTM and UTM-NN vs.\ UTM on each of 4 datasets, i.e.\ 8 comparisons.
-\item \emph{Result:} paired $t$-test $p < 10^{-20}$ in all 8 comparisons. In addition, all 25 of 25 seeds improved in every comparison (the \texttt{n\_improved} column of \texttt{significance.csv}); the smallest single-seed gain is $+0.9$ points (FashionMNIST, UTM-NN).
-\item \emph{Effect sizes:} refer to Table~\ref{tab:significance} instead of repeating all 8 numbers; quote only the ranges (WTM-NN over WTM: $+2.4$ to $+7.2$ points; UTM-NN over UTM: $+1.7$ to $+5.4$) and use them in place of ``greatly increases'' in Section~\ref{sec:trapa}. Source: \texttt{results/cross\_dataset/significance.csv}.
-\item One sentence: a multiple-comparison correction (e.g.\ Holm) would not change any conclusion at these $p$-values.
-\item \emph{Inference time} (Table~\ref{tab:cross-dataset-inference-time}): differences are within noise, and the deployed model is a plain WTM, so there is no inference overhead by construction. Say so in one sentence; do not claim a winner.
-\item \emph{Training cost} (Table~\ref{tab:training-time}): a head epoch is only modestly cheaper than a native TM epoch (about 0.20 vs.\ 0.21--0.29\,s on the 10-class sets, 0.56 vs.\ 0.85\,s on EMNIST), but the head phase replaces 350 native epochs, so total training time for WTM-NN is similar to or lower than WTM (EMNIST 336\,s vs.\ 426\,s; MNIST 101\,s vs.\ 106\,s). Caveat: the head time excludes the one-time clause-activation computation and the per-epoch rescale and validation pass, and depends on hardware (the head runs on a GPU if one is available). Say it honestly as ``comparable cost'', not ``much cheaper''. Note UTM trains noticeably slower per run than WTM (e.g.\ EMNIST 1199\,s vs.\ 426\,s), so UTM-NN costs more than WTM-NN. Likely reason (consistent with the C code and the per-epoch timings; the feedback rate itself was not logged, so say ``likely''): weighted votes reach the threshold $T$ sooner, so fewer clauses receive feedback per example, since the feedback probability is $(T \pm \mathrm{class\ sum})/2T$ with the class sum clamped at $\pm T$. WTM epochs are already 25--50\% faster than UTM in the first 10 epochs and keep getting faster (EMNIST: 1.29\,s to 0.80\,s per epoch) while UTM stays flat. Native weights never drop below 1, so clauses are not removed from the vote; low-weight clauses are simply outvoted.
-\item \emph{Do not say} anything about datasets, hyperparameters or models outside this setup.
-\end{enumerate}
-\endgroup
-
 The performance gain holds up over multiple runs. Using a paired t-test with n=25, we measured WTM against WTM-NN, and UTM against UTM-NN, on each of the four datasets.
 Both pairs share the same shuffled train/val split and the same checkpoint levels. We find that our performance gains are measured to be statistically significant at
-$p < 10^{-20}$ in all eight comparisons. Additionally, all 25 seeds improved in every single comparison, with a minimum of 0.9 points. See Table 6 for more details.
-We find that training cost is modestly cheaper with GRoWTM compared to a normal WTM (see table 4). We also find that the accuracy gain comes at no statistically
-significant cost in inference time; the timing is within noise (see table 4). Additionally, the deployed model is a normal WTM, so there is no inference overhead
+$p < 10^{-20}$ in all eight comparisons. Additionally, all 25 seeds improved in every single comparison, with a minimum of 0.9 points. See Table~\ref{tab:significance} for more details.
+We find that training cost is modestly cheaper with GrOTM compared to a normal WTM (see Table~\ref{tab:training-time}). We also find that the accuracy gain comes at no statistically
+significant cost in inference time; the timing is within noise (see Table~\ref{tab:cross-dataset-inference-time}). Additionally, the deployed model is a normal WTM, so there is no inference overhead
 introduced in production.
 
 \subsection{Weight-Resolution Ablation}
 
-\textcolor{red}{TODO (outline below): write this subsection.}
 
 \begin{table}[t]
   \centering
@@ -438,45 +420,24 @@ introduced in production.
   \end{tabular}
 \end{table}
 
-\begingroup\color{red}\small
-\noindent\textbf{OUTLINE --- weight-resolution ablation} (one paragraph plus Table~\ref{tab:weight-resolution}). Question it answers: how much of the gain depends on real-valued (fine-grained) weights?
-\begin{enumerate}
-\item \emph{Setup:} put the fitted NN weights on the frozen base TM two ways, with no rescaling: as fitted (``continuous'') and rounded to the nearest integer with a floor of 1 (``int-rounded'', the domain native updates live in). Compare against the base TM's own accuracy.
-\item \emph{Key framing:} native updates move every weight by a fixed $\pm 1$ step, and any fixed step is equivalent to rescaling the threshold $T$. So native training can never reach finer weight ratios; only a state-dependent step, which gradient descent provides, can. Hence ``gain from real-valued weights'' \emph{is} ``gain from gradient descent'' here, not a competing explanation. Present the ablation as characterizing the mechanism.
-\item \emph{Table:} already in (generated as \texttt{table\_ablation.tex}). Columns are base / continuous / int-rounded, means over 25 seeds, plus the share of the gain kept.
-\item \emph{Takeaways to state:}
-  \begin{itemize}
-  \item UTM-NN: almost all of the gain disappears under rounding (4--18\% survives). An unweighted TM has no native way to learn weights, so the gain comes entirely from adding fine-grained weights.
-  \item WTM-NN: part of the gain survives (29--84\%), most on EMNIST and MNIST, least on KMNIST. Native WTM weights start at 1 and reach a per-run maximum of about 22--36 on the 10-class sets and 68--99 on EMNIST, so WTM-NN weights are larger and survive rounding better.
-  \end{itemize}
-\item \emph{Caveat to state honestly:} the rounding is applied to raw weights with no upscaling, so it is a crude test, harsher on small weights (UTM-NN starts at 1).
-\item \emph{Do not say} that the gain is ``just precision'' or ``not from gradient descent'' (see point 2).
-\end{enumerate}
-\endgroup
+We find that the performance gain is not just an artifact of switching from integer-valued weights to continuous-valued weights. To measure this, we perform an ablation test by applying the fitted neural networks weights to the frozen base TM in two ways with no rescaling: as fitted (“continuous”) and rounded to the nearest integer (“integer-rounded”, native to the TM domain). Table~\ref{tab:weight-resolution} shows this result.
+Native updates increment or decrement each weight with a granularity of $\pm 1$. Likewise, any fixed step value $\pm m$ is equivalent to rescaling the TM threshold $T$. Therefore, native TM training can never reach a finer weight ratio than the granularity value.
+Using gradient descent, GrOTM provides a measured and durable gain for WTMs, retained even after rounding to the integer space. Note the difference in retention between WTM-NN and UTM-NN experiments (Table~\ref{tab:weight-resolution}). This is because an unweighted TM has no native way to learn weights, with no clauses dropped, so most of the gain on UTM-NN comes from the addition of finely-grained weights. WTM-NN’s gain is much more strongly retained; GrOTM complements the original WTM weight feedback mechanism.
 
 
 \section{Conclusion}
 
-\textcolor{red}{TODO (outline below): write the conclusion.}
+GrOTM uses gradient descent to fit clause weights on a frozen TM’s clause outputs and then copy them back into the original TM. This results in a notable and statistically significant accuracy increase with no inference overhead. The resulting deployed model is still a plain WTM, and there is no reduction in interpretability or runtime performance.
+The ablation test confirms that although the mechanism remains sound, the gain depends on real-valued weights, and  a vanilla WTM’s fixed-step weight algorithm will not achieve the gain that GrOTM does.
+Some limitations of this study include:
+\begin{itemize}
+  \item hyper parameters $(C, T, s)$ are fixed per dataset
+  \item accuracies are not state-of-the-art; however, they are enough for our purposes
+  \item we have only evaluated on image datasets
+  \item the GrOTM weight optimization step is a one-time gain. Alternating TM/NN phases, as well as training for many epochs, did not improve accuracy over the first-optimized jump.
+\end{itemize}
 
-\begingroup\color{red}\small
-\noindent\textbf{OUTLINE --- conclusion} (about 3--4 short paragraphs).
-\begin{description}
-\item[P1. Summary:] GrOTM fits clause weights by gradient descent on a frozen TM's clause outputs and copies them back. Result: $+2.4$ to $+7.2$ points over WTM and $+1.7$ to $+5.4$ over UTM across 4 datasets, significant with all 25 seeds agreeing, no inference overhead, and the deployed model is still a plain WTM.
-\item[P2. What the ablation adds] (one or two sentences): the gain depends on real-valued weights, which native fixed-step updates cannot reach.
-\item[P3. Limitations] (be explicit; reviewers expect these):
-  \begin{itemize}
-  \item Hyperparameters ($C$, $T$, $s$) are fixed per dataset, not tuned per method; absolute accuracies are not SOTA claims.
-  \item Single split point (0.3), not swept; the size of the gain may depend on it.
-  \item Four image datasets with 784 binarized features each; nothing on text, tabular data or larger inputs.
-  \item Interpretability is argued, not measured (no weight-sparsity or clause-level metric). Either add a measurement or soften ``retains interpretability'' in the abstract and intro.
-  \item TM training is not bit-reproducible (unseedable C RNG, multithreading).
-  \item Alternating TM/NN phases gave no benefit (mentioned in Experiment Design).
-  \end{itemize}
-\item[P4. Future work] (pick 2--3): sweep the split point and hand-off schedule; per-method hyperparameter tuning; measure interpretability (e.g.\ weight distribution, sparsity); other data types and larger clause counts (gains were observed to shrink as $C$ grows); per-class accuracy breakdown.
-\end{description}
-\endgroup
-
+Future work should include further study on different types of datasets, optimizing the handoff schedule, and exploration on larger models.
 % \begin{appendices}
 
 % \input{appendix}

@@ -98,7 +98,7 @@
 
 \begin{document}
 
-\title[GrOTM: The Gradient Optimized Weighted Tsetlin Machine]{GrOTM: The Gradient Optimized Weighted Tsetlin Machine}
+\title[GWTM: The Gradient Weighted Tsetlin Machine]{GWTM: The Gradient Weighted Tsetlin Machine}
 
 %%=============================================================%%
 %% GivenName	-> \fnm{Joergen W.}
@@ -120,7 +120,7 @@
 %%==================================%%
 
 \abstract{
-	The Weighted Tsetlin Machine (WTM) is a propositional logic learning algorithm used for machine learning tasks. WTMs combine the boolean clause-based learning found in vanilla Tsetlin Machines with per-clause weights to assign numerical importance to each learned clause. In this paper, we propose GrOTM, a method that combines differentiable learning with the standard Type I and Type II feedback used to train vanilla TMs. After a base TM has been trained natively, GrOTM uses gradient descent to fit its clause weights on the frozen clause outputs and copies them back into the TM. Across MNIST, FashionMNIST, KMNIST and EMNIST, this improves test accuracy over weighted TMs of the same size by 2.4 to 7.2 percentage points (17 to 37\% fewer errors), with every one of 25 seeds improving on every dataset. Because the learned weights are copied back into an ordinary weighted TM, the deployed model keeps the clause structure and inference cost of a standard WTM and can replace it at inference time in any implementation that supports real-valued clause weights.
+	The Weighted Tsetlin Machine (WTM) is a propositional logic learning algorithm used for machine learning tasks. WTMs combine the boolean clause-based learning found in vanilla Tsetlin Machines with per-clause weights to assign numerical importance to each learned clause. In this paper, we propose the Gradient Weighted Tsetlin Machine (GWTM), an inexpensive, post-hoc way to get more accuracy out of a trained WTM without changing how it is trained or how it performs inference. GWTM keeps the standard Type I and Type II feedback for learning the clauses. Once the TM has been trained, it uses gradient descent to fit the clause weights on the frozen clause outputs and copies them back into the TM. Across MNIST, FashionMNIST, KMNIST and EMNIST, this improves test accuracy over weighted TMs of the same size by 2.4 to 7.2 percentage points (17 to 37\% fewer errors), with every one of 25 seeds improving on every dataset. The deployed model is a standard weighted TM with the same clauses and inference cost, usable in any implementation that supports real-valued clause weights.
 }
 
 %%================================%%
@@ -148,26 +148,24 @@
 The Tsetlin Machine (TM)~\cite{granmo2018tsetlin} is a propositional logic learning algorithm
 that constructs human-interpretable conjunctive clauses from binarized input. The Weighted
 Tsetlin Machine (WTM)~\cite{phoulady2019weighted} extends this by assigning an importance
-weight to each clause, updated in fixed integer increments via Type I and Type II feedback. For each class, the weighted clause votes are summed and clamped to $[-T, T]$, bounding any one class's total vote and providing
+weight to each clause, updated in fixed integer increments via Type I and Type II feedback~\cite{abeyrathna2021integer}. For each class, the weighted clause votes are summed and clamped to $[-T, T]$, bounding any one class's total vote and providing
 a tunable sensitivity parameter. Prior work has explored improving TM accuracy while preserving
 interpretability through methods such as knowledge distillation~\cite{KINATEDER2026133605};
-GrOTM pursues the same goal through gradient-based weight optimization.
+the Gradient Weighted Tsetlin Machine (GWTM) pursues the same goal through gradient-based weight optimization.
 
-The core limitation of the WTM weight update is that it operates via directional iteration
-rather than gradient descent. A threshold-based voting function trained this way therefore
-leaves further optimization on the table.
-GrOTM supplements this update
+The native WTM weight update moves each weight by a fixed increment. This can be read as a perceptron-style gradient step with unit learning rate~\cite{sharma2022equivalence}, but it does not optimize a differentiable objective such as cross-entropy over the class sums, so a threshold-based vote trained this way can leave accuracy on the table.
+GWTM supplements this update
 with a differentiable weight head of identical shape to the WTM's clause weights, trained on
 the clause activations of a pretrained WTM. Once trained, the weights are scaled to respect
 the TM voting threshold and copied back into the WTM for inference. The neural network is
 used only during training; the deployed model is a standard WTM with the same clause structure.
-We find the best results when applying GrOTM on top of a pretrained weighted Tsetlin Machine by fine-tuning its existing weights.
+We find the best results when applying GWTM on top of a pretrained weighted Tsetlin Machine by fine-tuning its existing weights.
 
-Our contributions are: (i) GrOTM, a procedure that refits the clause weights of a trained TM by gradient descent and copies them back, leaving the deployed model a standard weighted TM; (ii) an evaluation on four image benchmarks with 25 seeds per dataset, including paired significance tests and a comparison of training and inference cost; and (iii) an ablation showing that much of the gain depends on real-valued weights, which the TM's native fixed-increment updates cannot produce.
+Our contributions are: (i) GWTM, a procedure that refits the clause weights of a trained TM by gradient descent and copies them back, leaving the deployed model a standard weighted TM; (ii) an evaluation on four image benchmarks with 25 seeds per dataset, including paired significance tests and a comparison of training and inference cost; and (iii) an ablation showing that much of the gain depends on real-valued weights, which the TM's native fixed-increment updates cannot produce.
 
 \section{Related Work}\label{sec:related}
 
-The Tsetlin Machine~\cite{granmo2018tsetlin} has been extended to many settings, including convolutional~\cite{granmo2019convolutional}, regression~\cite{darshana2020regression} and multi-output~\cite{glimsdal2021coalesced} variants, and to parallel implementations~\cite{abeyrathna2021massively,morris2022alternate}. Closest to our setting are methods that change how a TM represents its clauses or assigns weights to them. Weighted clauses~\cite{phoulady2019weighted} give each clause an importance weight, learned through the TM's own feedback, to obtain more compact representations. Other work reduces model complexity by constraining clause size~\cite{abeyrathna2023building} or through Markov-boundary-guided pruning~\cite{granmo2023learning}, and knowledge distillation has been applied to Tsetlin Machines~\cite{kinateder2025novel,KINATEDER2026133605}. GrOTM differs from these in how the weights are obtained: rather than adjusting them with the TM's own fixed-increment feedback, it fits them by gradient descent on a frozen TM's clause outputs, and it leaves the clauses themselves unchanged.
+The Tsetlin Machine~\cite{granmo2018tsetlin} has been extended to many settings, including convolutional~\cite{granmo2019convolutional}, regression~\cite{darshana2020regression} and multi-output~\cite{glimsdal2021coalesced} variants, and to parallel implementations~\cite{abeyrathna2021massively,morris2022alternate}. Closest to our setting are methods that change how a TM represents its clauses or assigns weights to them. Weighted clauses~\cite{phoulady2019weighted} give each clause an importance weight, learned through the TM's own feedback, to obtain more compact representations. Other work reduces model complexity by constraining clause size~\cite{abeyrathna2023building} or through Markov-boundary-guided pruning~\cite{granmo2023learning}, and knowledge distillation has been applied to Tsetlin Machines~\cite{kinateder2025novel,KINATEDER2026133605}. In concurrent work, Shende et al.~\cite{shende2026lossguided} replace the TM's margin-based update rule with an explicit loss, from which both the clause feedback and real-valued clause weights are trained jointly; their ablations indicate that the two parts are effective only when learned together. Outside Tsetlin Machines, rule-ensemble methods such as RuleFit~\cite{friedman2008rulefit} likewise generate Boolean rules first and then fit a regularized linear model on their outputs. GWTM differs from the TM methods above in when and how the weights are obtained: it keeps native TM training unchanged, fits the weights afterwards by gradient descent on the frozen clause outputs, leaves the clauses themselves untouched, and returns a standard weighted TM. It can be seen as applying the rule-ensemble idea of refitting rule weights to a trained Tsetlin Machine.
 
 \section{Methodology}\label{sec:methodology}
 
@@ -177,7 +175,7 @@ Given fixed TM clause activations $Z(x)$, we train a differentiable weight head
     \qquad
     w_{k,j} = \exp(\theta_{k,j}),
 \]
-where $\rho_j \in \{-1,+1\}$ is the clause polarity and $\ell_k(x)$ is the logit for class $k$. Before the weights are loaded into the TM they are rescaled by
+where $\rho_j \in \{-1,+1\}$ is the clause polarity and $\ell_k(x)$ is the logit for class $k$. This head is thus a linear softmax classifier over the binary clause outputs with positive weights. Before the weights are loaded into the TM they are rescaled by
 \[
     \alpha(\theta) = \frac{0.95\,T}{\max_{x \in X_{val},\,k} |\ell_k(Z(x))|},
 \]
@@ -202,7 +200,7 @@ so that no class sum on the validation set exceeds the voting threshold $T$. Fig
     \node[note, below=0.15cm of hd] {used during training only;\\ see Algorithm~\ref{alg:neural-reweighting}};
     \node[note, below=0.15cm of cp] {deployed: a standard WTM};
   \end{tikzpicture}}
-  \caption{Overview of GrOTM. A base TM is trained natively and then frozen. A differentiable weight head is fit to its clause outputs, and the resulting weights are rescaled and copied back, so inference uses an ordinary weighted TM.}
+  \caption{Overview of GWTM. A base TM is trained natively and then frozen. A differentiable weight head is fit to its clause outputs, and the resulting weights are rescaled and copied back, so inference uses an ordinary weighted TM.}
   \label{fig:pipeline}
 \end{figure}
 
@@ -232,7 +230,7 @@ so that no class sum on the validation set exceeds the voting threshold $T$. Fig
 \end{algorithmic}
 \end{algorithm}
 
-All experiments are conducted using a parallel Tsetlin Machine implementation~\footnote{https://github.com/ckinateder/pyTsetlinMachineParallel}. Native WTM weights are positive integers (increments of $\pm 1$ with a floor of 1), whereas the weights fitted by GrOTM are real-valued; the implementation supports real-valued weights at inference.
+Experiments use a fork of the open-source pyTsetlinMachineParallel library by Granmo et al., modified to support real-valued clause weights~\footnote{Fork: https://github.com/ckinateder/pyTsetlinMachineParallel; upstream: https://github.com/cair/pyTsetlinMachineParallel}. Native WTM weights are positive integers (increments of $\pm 1$ with a floor of 1~\cite{abeyrathna2021integer}), whereas the weights fitted by GWTM are real-valued; the implementation supports real-valued weights at inference.
 
 \paragraph{Validation split.}
 Within each run, the full training set is shuffled once with the run's seed and the first 10\% is held out as a validation split; the remaining $\approx 90\%$ is used to train all methods, so every comparison is made on identical data. The validation split serves exactly two purposes: (i) selecting the NN head's best checkpoint, judged by the validation accuracy of a copy of the frozen TM loaded with the rescaled weights, and (ii) calibrating the rescale factor so that no class sum on the validation set exceeds the TM's voting threshold $T$ (this is not guaranteed on test data). The test set is used only to record the reported accuracies; it is never used for training, checkpoint selection, or rescaling.
@@ -241,7 +239,7 @@ Within each run, the full training set is shuffled once with the run's seed and 
 
 \subsection{Datasets}
 
-We use four standard benchmark datasets: MNIST~\cite{lecun1998gradient}, KMNIST~\cite{kmnist}, EMNIST~\cite{DBLP:EMNIST} (the letters split) and FashionMNIST~\cite{xiao2017fashion}. Table~\ref{tab:dataset-size} lists their sizes and numbers of classes. All grayscale images are binarized by setting pixels with intensity strictly greater than 75 (out of 255, about 0.29 normalized) to 1 and all others to 0. This threshold provides a balance between preserving edge information and reducing noise across all four image datasets.
+Experiments are run on MNIST~\cite{lecun1998gradient}, KMNIST~\cite{kmnist}, FashionMNIST~\cite{xiao2017fashion} and the letters split of EMNIST~\cite{DBLP:EMNIST}. Table~\ref{tab:dataset-size} lists their sizes and numbers of classes. All grayscale images are binarized by setting pixels with intensity strictly greater than 75 (out of 255, about 0.29 normalized) to 1 and all others to 0. The same fixed threshold is used for every dataset and was not tuned per dataset.
 
 \begin{table}
 	\centering
@@ -276,7 +274,7 @@ We use four standard benchmark datasets: MNIST~\cite{lecun1998gradient}, KMNIST~
   \end{tabular}
 \end{table}
 
-Table~\ref{tab:hyperparams} lists the hyperparameters, which are held identical across all four methods within a dataset. To structure this experiment, we test out four different scenarios per dataset. We gather accuracies for pure unweighted TM (a), baseline weighted TM (b), weighted TM optimized with GrOTM (c), and unweighted TM optimized with GrOTM (d).
+Table~\ref{tab:hyperparams} lists the hyperparameters, which are held identical across all four methods within a dataset. The clause count $C$ was chosen per dataset from preliminary runs (not included here) rather than by a systematic search. In those runs the gain from GWTM was largest at small clause counts and marginal at large ones. To structure this experiment, we test out four different scenarios per dataset. We gather accuracies for pure unweighted TM (a), baseline weighted TM (b), weighted TM optimized with GWTM (c), and unweighted TM optimized with GWTM (d).
 Scenarios (c) and (d) train the TM for $0.3\times 500 = 150$ epochs, then the TM is frozen, clause activations generated, and the NN trained on them for the remaining $(1-0.3)\times 500 = 350$ epochs. Note that the only difference between the two is that, when (c) starts the NN training phase, weight learning in the TM phase has impacted clause retention, whereas in (d) it has not. In earlier exploratory runs (not included here), alternating TM and NN phases (five cycles of 50 epochs each) gave no improvement over a single handoff, so that variant is omitted.
 
 Aggregate results are the average of the final ten records on each seed.
@@ -337,7 +335,7 @@ Accuracy during the neural network phase is always recorded using the TM (after 
 \end{table}
 
 
-Table~\ref{tab:cross-dataset-accuracy} and Figure~\ref{fig:cross-dataset-aggregate-accuracy} report test accuracy averaged over the last ten epochs of each run. WTM-NN, the weighted TM reweighted by GrOTM, is the most accurate method on all four datasets. It improves on the baseline WTM by 2.4 to 7.2 percentage points (Table~\ref{tab:significance}), a relative accuracy gain of 2.6 to 9.8\% and a reduction in errors of 17 to 37\%. Reweighting an unweighted TM (UTM-NN) also helps, by 1.7 to 5.4 points over UTM, but UTM-NN falls short of the natively weighted WTM on three of the four datasets, exceeding it only on FashionMNIST.
+Table~\ref{tab:cross-dataset-accuracy} and Figure~\ref{fig:cross-dataset-aggregate-accuracy} report test accuracy averaged over the last ten epochs of each run. WTM-NN, the weighted TM reweighted by GWTM, is the most accurate method on all four datasets. It improves on the baseline WTM by 2.4 to 7.2 percentage points (Table~\ref{tab:significance}), a relative accuracy gain of 2.6 to 9.8\% and a reduction in errors of 17 to 37\%. Reweighting an unweighted TM (UTM-NN) also helps, by 1.7 to 5.4 points over UTM, but UTM-NN falls short of the natively weighted WTM on three of the four datasets, exceeding it only on FashionMNIST.
 
 Figure~\ref{fig:per-epoch} shows when the gain appears. Until the hand-off at epoch 150, WTM-NN follows WTM and UTM-NN follows UTM exactly. Each pair shares one native checkpoint. Once the weight head takes over, WTM-NN reaches 60 to 98\% of its final gain within the first epoch of head training and plateaus within roughly 50 epochs, whereas continued native training changes WTM and UTM by about one point at most.
 
@@ -362,7 +360,7 @@ The deployed model is a weighted TM with the same clauses, so its inference cost
 
 \begin{table}[t]
   \centering
-  \caption{Paired comparison of each GrOTM variant against its base TM over 25 seeds: mean paired difference in avg last-10 test accuracy $\pm$ std (accuracy points), the same gain as a relative increase over the base accuracy and as the share of the base TM's errors removed, number of seeds on which the GrOTM variant was better, and the two-sided paired $t$-test $p$-value.}
+  \caption{Paired comparison of each GWTM variant against its base TM over 25 seeds: mean paired difference in avg last-10 test accuracy $\pm$ std (accuracy points), the same gain as a relative increase over the base accuracy and as the share of the base TM's errors removed, number of seeds on which the GWTM variant was better, and the two-sided paired $t$-test $p$-value.}
   \label{tab:significance}
   \footnotesize\setlength{\tabcolsep}{2pt}
   \begin{tabular}{ll|ccccc}
@@ -387,14 +385,14 @@ The deployed model is a weighted TM with the same clauses, so its inference cost
 The performance gain holds up over multiple runs. Using a paired t-test with n=25, we measured WTM against WTM-NN, and UTM against UTM-NN, on each of the four datasets.
 Both pairs share the same shuffled train/val split and the same checkpoint levels. We find that our performance gains are measured to be statistically significant at
 $p < 10^{-20}$ in all eight comparisons. Additionally, all 25 seeds improved in every single comparison, with a minimum of 0.9 points. See Table~\ref{tab:significance} for more details.
-We find that training cost is modestly cheaper with GrOTM compared to a normal WTM (see Table~\ref{tab:training-time}). We also find that the accuracy gain comes with no inference slowdown. The final deployed model has the same architecture as a normal WTM, and paired tests on inference time (Table~\ref{tab:cross-dataset-inference-time}) found small speedups in five of eight comparisons and no significant slowdown.
+We find that training cost is modestly cheaper with GWTM compared to a normal WTM (see Table~\ref{tab:training-time}). We also find that the accuracy gain comes with no inference slowdown. The final deployed model has the same architecture as a normal WTM, and paired tests on inference time (Table~\ref{tab:cross-dataset-inference-time}) found small speedups in five of eight comparisons and no significant slowdown.
 
 \subsection{Weight-Resolution Ablation}
 
 
 \begin{table}[!t]
   \centering
-  \caption{Weight-resolution ablation: test accuracy (\%, mean $\pm$ std over 25 seeds) of the base TM, of the GrOTM weights as fitted (continuous), and of those weights rounded to the nearest integer with a floor of 1. Both GrOTM columns use the validation-selected checkpoint and neither is rescaled. Therefore, the continuous values differ slightly from the trajectory-based, rescaled WTM-NN and UTM-NN accuracies in Table~\ref{tab:cross-dataset-accuracy}. ``Gain kept'' is the share of the continuous gain over the base TM that remains after rounding.}
+  \caption{Weight-resolution ablation: test accuracy (\%, mean $\pm$ std over 25 seeds) of the base TM, of the GWTM weights as fitted (continuous), and of those weights rounded to the nearest integer with a floor of 1. Both GWTM columns use the validation-selected checkpoint and neither is rescaled. Therefore, the continuous values differ slightly from the trajectory-based, rescaled WTM-NN and UTM-NN accuracies in Table~\ref{tab:cross-dataset-accuracy}. ``Gain kept'' is the share of the continuous gain over the base TM that remains after rounding.}
   \label{tab:weight-resolution}
   \begin{tabular}{ll|ccc|c}
     \toprule
@@ -422,17 +420,23 @@ Rounding removes most of the gain for UTM-NN (4 to 18\% survives). Because an un
 
 \section{Conclusion}
 
-GrOTM uses gradient descent to fit clause weights on a frozen TM’s clause outputs and then copy them back into the original TM. This results in a notable and statistically significant accuracy increase. The resulting deployed model is still a plain WTM with the same inference cost. Therefore, there is no reduction in interpretability nor inference slowdown.
-The ablation indicates that much of the gain depends on real-valued weights, which a fixed-step weight update cannot produce; in our experiments native WTM training did not reach the accuracy of GrOTM.
+GWTM uses gradient descent to fit clause weights on a frozen TM’s clause outputs and then copy them back into the original TM. This results in a notable and statistically significant accuracy increase. The resulting deployed model is still a plain WTM with the same inference cost. Therefore, there is no reduction in interpretability nor inference slowdown.
+The ablation indicates that much of the gain depends on real-valued weights, which a fixed-step weight update cannot produce; in our experiments native WTM training did not reach the accuracy of GWTM.
 Some limitations of this study include:
 \begin{itemize}
   \item hyperparameters $(C, T, s)$ are fixed per dataset and were not tuned per method
   \item absolute accuracies are not state-of-the-art, since the goal is a controlled comparison at fixed hyperparameters
   \item we have only evaluated on image datasets
-  \item most of the GrOTM gain appears in the first epochs of head training and plateaus within roughly 50 epochs (Figure~\ref{fig:per-epoch}); alternating TM/NN phases did not help in earlier exploratory runs (not included here)
+  \item we compare only at small clause counts (100--300), so the absolute accuracies are not directly comparable to larger configurations such as those of~\cite{shende2026lossguided}
+  \item most of the GWTM gain appears in the first epochs of head training and plateaus within roughly 50 epochs (Figure~\ref{fig:per-epoch}); alternating TM/NN phases did not help in earlier exploratory runs (not included here)
 \end{itemize}
 
-Future work should include further study on different types of datasets, optimizing the handoff schedule, and exploration on larger models.
+Future work should include further study on different types of datasets, optimizing the handoff schedule, larger clause counts, and a comparison with loss-guided training~\cite{shende2026lossguided}.
+\backmatter
+
+\bmhead{Use of generative AI}
+In preparing this paper, the author used Generative AI to help write and refactor the experiment and analysis code, to draft and edit portions of the text (including the related work, the description of the results, and figure and table captions), and to check the reported numbers against the raw results. The author reviewed and edited all of this material and takes full responsibility for the content of the paper.
+
 % \begin{appendices}
 
 % \input{appendix}

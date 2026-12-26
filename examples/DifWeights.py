@@ -1,5 +1,5 @@
 """
-GrOTM: Gradient-Optimized Tsetlin Machine -- weight comparison experiment
+GWTM: Gradient Weighted Tsetlin Machine -- weight comparison experiment
 ==========================================================================
 
 Compares four ways of getting clause weights onto a Tsetlin Machine's decision rule:
@@ -400,7 +400,7 @@ def weight_resolution_ablation(
     """
     Isolates weight DOMAIN (continuous reals vs. the positive-integer, floor-1
     lattice native weighted_clauses training is restricted to) from the choice of
-    OPTIMIZER (gradient descent vs. online TA feedback) -- see the "GrOTM" writeup
+    OPTIMIZER (gradient descent vs. online TA feedback) -- see the "GWTM" writeup
     discussion on the continuous-vs-integer confound. Both numbers below go through
     the identical evaluate_weights_direct path (no scale_weights_for_tm rescale);
     rounding is the only difference between them, so any accuracy gap is
@@ -1464,7 +1464,7 @@ def write_cross_dataset_report(results_dir: str) -> str:
     print(sig.to_string(index=False, float_format=lambda x: f"{x:.3g}"))
 
     # Same seed-matched paired test on inference time (avg-last-10 test_time). p-values are nominal
-    # (not corrected for the 8 comparisons); a negative diff means the GrOTM variant was faster.
+    # (not corrected for the 8 comparisons); a negative diff means the GWTM variant was faster.
     rows = []
     for ds in DATASETS_PAPER_ORDER:
         for treat, base in SIGNIFICANCE_PAIRS:

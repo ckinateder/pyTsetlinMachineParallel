@@ -168,7 +168,7 @@ The Tsetlin Machine~\cite{granmo2018tsetlin} has been extended to many settings,
 
 \section{Methodology}\label{sec:methodology}
 
-Given fixed TM clause activations $Z(x)$, we train a differentiable weight head
+Given fixed TM clause activations $Z(x)$, we train a differentiable weight head, a single-layer neural network (NN),
 \[
     \ell_k(x) = \sum_j \rho_j w_{k,j} Z_j(x),
     \qquad
@@ -273,7 +273,7 @@ Experiments are run on MNIST~\cite{lecun1998gradient}, KMNIST~\cite{kmnist}, Fas
   \end{tabular}
 \end{table}
 
-Table~\ref{tab:hyperparams} lists the hyperparameters, which are held identical across all four methods within a dataset. The clause count $C$ was chosen per dataset from preliminary runs (not included here). In those runs the gain from GWTM was largest at small clause counts and marginal at large ones. To structure this experiment, we test out four different scenarios per dataset. We gather accuracies for pure unweighted TM (a), baseline weighted TM (b), weighted TM optimized with GWTM (c), and unweighted TM optimized with GWTM (d).
+Table~\ref{tab:hyperparams} lists the hyperparameters, which are held identical across all four methods within a dataset. The clause count $C$ was chosen per dataset from preliminary runs (not included here). In those runs the gain from GWTM was largest at small clause counts and marginal at large ones. To structure this experiment, we test out four different scenarios per dataset. We gather accuracies for (a) a pure unweighted TM (UTM), (b) the baseline weighted TM (WTM), (c) the weighted TM optimized with GWTM (WTM-NN), and (d) the unweighted TM optimized with GWTM (UTM-NN).
 Scenarios (c) and (d) train the TM for $0.3\times 500 = 150$ epochs. Then, the TM is frozen, clause activations generated, and the NN is trained on them for the remaining $(1-0.3)\times 500 = 350$ epochs. Note that the only difference between the two is that, when (c) starts the NN training phase, weight learning in the TM phase has impacted clause retention, and in (d) it has not. In earlier exploratory runs (not included here), alternating TM and NN phases (five cycles of 50 epochs each) gave no improvement over a single handoff.
 
 Aggregate results are the average of the final ten records on each seed.
@@ -359,7 +359,7 @@ The deployed model is a weighted TM with the same clauses. Therefore, its infere
 
 \begin{table}[t]
   \centering
-  \caption{Paired comparison of each GWTM variant against its base TM over 25 seeds: mean paired difference in avg last-10 test accuracy $\pm$ std (accuracy points), the same gain as a relative increase over the base accuracy, number of seeds on which the GWTM variant was better, and the two-sided paired $t$-test $p$-value.}
+  \caption{GWTM variants vs.\ their base TMs over 25 seeds. Mean diff is the accuracy gain in points, Rel.\ gain is the gain relative to the base accuracy, Error red.\ is the share of the base TM's errors removed, and $p$ is the two-sided paired $t$-test.}
   \label{tab:significance}
   \footnotesize\setlength{\tabcolsep}{2pt}
   \begin{tabular}{ll|ccccc}
@@ -382,7 +382,7 @@ The deployed model is a weighted TM with the same clauses. Therefore, its infere
 \end{table}
 
 The performance gain holds up over multiple runs. Using a paired t-test with n=25, we measured WTM against WTM-NN, and UTM against UTM-NN, on each of the four datasets.
-Both pairs share the same shuffled train/val split and the same checkpoint levels. We find that our performance gains are measured to be statistically significant at
+Within each pair, both runs share the same shuffled train/validation split and the same epoch-150 checkpoint. We find that our performance gains are measured to be statistically significant at
 $p < 10^{-20}$ in all eight comparisons. Additionally, all 25 seeds improved in every single comparison, with a minimum of 0.9 points. See Table~\ref{tab:significance} for more details.
 We find that training cost is modestly cheaper with GWTM compared to a normal WTM (see Table~\ref{tab:training-time}). We also find that the accuracy gain comes with no inference slowdown. The final deployed model has the same architecture as a normal WTM, and paired tests on inference time (Table~\ref{tab:cross-dataset-inference-time}) found small speedups in five of eight comparisons and no significant slowdown.
 
@@ -414,12 +414,12 @@ We find that training cost is modestly cheaper with GWTM compared to a normal WT
 
 To measure how much of the gain depends on real-valued weights, we perform an ablation test by applying the weights fitted by the neural network to the frozen base TM in two ways with no rescaling: as fitted (``continuous'') and rounded to the nearest integer with a floor of 1 (``integer-rounded'', the domain native updates live in). Table~\ref{tab:weight-resolution} shows the result.
 Native updates increment or decrement each weight by $\pm 1$. Up to initialization and the floor of 1, any fixed step $\pm m$ is equivalent to rescaling the TM threshold $T$, so native training with a fixed step cannot produce finer relative weights than its step size allows.
-Rounding removes most of the gain for UTM-NN (4 to 18\% survives). Because an unweighted TM has no native way to learn weights, its gain comes from the added fine-grained weights. For WTM-NN, 29\% (KMNIST) to 84\% (EMNIST) of the gain survives rounding. We find that larger WTM-NN weights tolerate rounding better: native WTM weights start at 1 and reach per-run maxima of about 22 to 36 on the 10-class datasets and 68 to 99 on EMNIST.
+Rounding removes most of the gain for UTM-NN (4 to 18\% survives). Because an unweighted TM has no native way to learn weights, its gain comes from the added fine-grained weights. For WTM-NN, 29\% (KMNIST) to 84\% (EMNIST) of the gain survives rounding. This is consistent with larger weights tolerating rounding better: native WTM weights start at 1 and reach per-run maxima of about 22 to 36 on the 10-class datasets and 68 to 99 on EMNIST.
 
 
 \section{Conclusion}
 
-GWTM uses gradient descent to fit clause weights on a frozen TM’s clause outputs and then copy them back into the original TM. This results in a notable and statistically significant accuracy increase. The resulting deployed model is still a plain WTM with the same inference cost. Therefore, there is no reduction in interpretability nor inference slowdown.
+GWTM uses gradient descent to fit clause weights on a frozen TM’s clause outputs and then copies them back into the original TM. This results in a notable and statistically significant accuracy increase. The resulting deployed model is still a plain WTM with the same inference cost. Therefore, there is no reduction in interpretability nor inference slowdown.
 The ablation indicates that much of the gain depends on real-valued weights, which a fixed-step weight update cannot produce; in our experiments native WTM training did not reach the accuracy of GWTM on a model of the same size.
 Some limitations of this study include:
 \begin{itemize}

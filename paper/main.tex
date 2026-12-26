@@ -232,7 +232,7 @@ so that no class sum on the validation set exceeds the voting threshold $T$. Fig
 Experiments use a fork of the open-source pyTsetlinMachineParallel library by Granmo et al., modified to support real-valued clause weights~\footnote{Fork: https://github.com/ckinateder/pyTsetlinMachineParallel; upstream: https://github.com/cair/pyTsetlinMachineParallel}. Following~\cite{abeyrathna2021integer}, native weights move in steps of $\pm 1$; unlike~\cite{abeyrathna2021integer}, which allows a weight of 0 to switch a clause off, the implementation keeps every weight at 1 or above. The weights fitted by GWTM are real-valued; the implementation supports real-valued weights at inference.
 
 \paragraph{Validation split.}
-Within each run, the full training set is shuffled once with the run's seed and the first 10\% is held out as a validation split; the remaining $\approx 90\%$ is used to train all methods, so every comparison is made on identical data. The validation split serves exactly two purposes: (i) selecting the NN head's best checkpoint, judged by the validation accuracy of a copy of the frozen TM loaded with the rescaled weights, and (ii) calibrating the rescale factor so that no class sum on the validation set exceeds the TM's voting threshold $T$ (this is not guaranteed on test data). The test set is used only to record the reported accuracies; it is never used for training, checkpoint selection, or rescaling.
+Within each run, the full training set is shuffled once with the run's seed and the first 10\% is held out as a validation split. The remaining $\approx 90\%$ is used to train all methods. Every comparison is made on identical data. The validation split serves exactly two purposes: (i) selecting the NN head's best checkpoint (judged by the validation accuracy of a copy of the frozen TM loaded with the rescaled weights), and (ii) calibrating the rescale factor so that no class sum on the validation set exceeds the TM's voting threshold $T$ (this is not guaranteed on test data). The test set is used only to record the reported accuracies.
 
 \section{Experiment and Results}
 
@@ -242,7 +242,7 @@ Experiments are run on MNIST~\cite{lecun1998gradient}, KMNIST~\cite{kmnist}, Fas
 
 \begin{table}
 	\centering
-	\caption{Dataset Information. $|X_{train}|$ is the full training set, before the 10\% validation hold-out; $|X_{test}|$ is the test set size, $|L|$ the number of binarized input features (the TM sees twice as many literals, since negated features are appended) and $\zeta$ the number of classes.}
+	\caption{Dataset Information. $|X_{train}|$ is the full training set, $|X_{test}|$ is the test set size, $|L|$ the number of binarized input features (due to inclusion of negated features, the TM sees twice as many literals) and $\zeta$ the number of classes.}
 	\begin{tabular}{l|ccccc}
     \toprule
 		Dataset & $|X_{train}|$ & $|X_{test}|$ & $|L|$ & $\zeta$ & Type\\
@@ -273,14 +273,14 @@ Experiments are run on MNIST~\cite{lecun1998gradient}, KMNIST~\cite{kmnist}, Fas
   \end{tabular}
 \end{table}
 
-Table~\ref{tab:hyperparams} lists the hyperparameters, which are held identical across all four methods within a dataset. The clause count $C$ was chosen per dataset from preliminary runs (not included here) rather than by a systematic search. In those runs the gain from GWTM was largest at small clause counts and marginal at large ones. To structure this experiment, we test out four different scenarios per dataset. We gather accuracies for pure unweighted TM (a), baseline weighted TM (b), weighted TM optimized with GWTM (c), and unweighted TM optimized with GWTM (d).
-Scenarios (c) and (d) train the TM for $0.3\times 500 = 150$ epochs, then the TM is frozen, clause activations generated, and the NN trained on them for the remaining $(1-0.3)\times 500 = 350$ epochs. Note that the only difference between the two is that, when (c) starts the NN training phase, weight learning in the TM phase has impacted clause retention, whereas in (d) it has not. In earlier exploratory runs (not included here), alternating TM and NN phases (five cycles of 50 epochs each) gave no improvement over a single handoff, so that variant is omitted.
+Table~\ref{tab:hyperparams} lists the hyperparameters, which are held identical across all four methods within a dataset. The clause count $C$ was chosen per dataset from preliminary runs (not included here). In those runs the gain from GWTM was largest at small clause counts and marginal at large ones. To structure this experiment, we test out four different scenarios per dataset. We gather accuracies for pure unweighted TM (a), baseline weighted TM (b), weighted TM optimized with GWTM (c), and unweighted TM optimized with GWTM (d).
+Scenarios (c) and (d) train the TM for $0.3\times 500 = 150$ epochs. Then, the TM is frozen, clause activations generated, and the NN is trained on them for the remaining $(1-0.3)\times 500 = 350$ epochs. Note that the only difference between the two is that, when (c) starts the NN training phase, weight learning in the TM phase has impacted clause retention, and in (d) it has not. In earlier exploratory runs (not included here), alternating TM and NN phases (five cycles of 50 epochs each) gave no improvement over a single handoff.
 
 Aggregate results are the average of the final ten records on each seed.
-All accuracies are reported on the test set, which is never used for training or model selection; checkpoint selection and weight rescaling in the NN phase use the held-out validation split described in Section~\ref{sec:methodology}.
-Accuracy during the neural network phase is always recorded using the TM (after scaled weights have been copied), so that the method of measurement between all phases remains static. In the NN phase, this is the TM loaded with the rescaled weights of the current epoch; Tables~\ref{tab:cross-dataset-accuracy}, \ref{tab:cross-dataset-inference-time} and \ref{tab:significance} describe the last ten epochs of the recorded trajectory. Evaluated on the test set, the selected checkpoint (Table~\ref{tab:weight-resolution}, continuous column) differs from the trajectory metric by at most 0.05 points on average per dataset and method.
+All accuracies are reported on the test set (which is never used for training or model selection). Checkpoint selection and weight rescaling in the NN phase use the held-out validation split described in Section~\ref{sec:methodology}.
+To ensure the method of measurement between all phases remains static, accuracy during the neural network phase is always recorded using the TM (after scaled weights have been copied). In the NN phase, this is the TM loaded with the rescaled weights of the current epoch. Tables~\ref{tab:cross-dataset-accuracy}, \ref{tab:cross-dataset-inference-time} and \ref{tab:significance} describe the last ten epochs of the recorded trajectory. After evaluation on the test set, the selected checkpoint (Table~\ref{tab:weight-resolution}, continuous column) differs from the trajectory metric by at most 0.05 points on average per dataset and method.
 
-\textbf{Training details.} The head is trained with AdamW~\cite{loshchilov2019decoupled} (learning rate $\eta = 10^{-2}$, batch size $B = 512$, weight decay 0) and $\lambda = 10^{-5}$, where the penalty $\|\theta - \theta_0\|^2$ is summed over all weights and the class bias is fixed at zero. No clamp is applied during head training. The rescaling step avoids saturation of the TM's class-sum clamp on validation data, which is not guaranteed on test data. All TMs use 8 state bits and $T = C/4$. Seed $i$ uses RNG seed $1000 + i$ and a fresh shuffle of the training order; because the C extension's random number generators cannot be seeded and training is multithreaded, individual TM runs are not bit-reproducible. Reported $\pm$ values are sample standard deviations ($n-1$) across the 25 seeds.
+\textbf{Training details.} The head is trained with AdamW~\cite{loshchilov2019decoupled} (learning rate $\eta = 10^{-2}$, batch size $B = 512$, weight decay 0) and $\lambda = 10^{-5}$. The penalty $\|\theta - \theta_0\|^2$ is summed over all weights and the class bias is fixed at zero. No clamp is applied during head training. The rescaling step avoids saturation of the TM's class-sum clamp on validation data, which is not guaranteed on test data. All TMs use 8 state bits and $T = C/4$. Seed $i$ uses RNG seed $1000 + i$ and a fresh shuffle of the training order. Because the C extension's random number generators cannot be seeded and training is multithreaded, individual TM runs are not bit-reproducible. Reported $\pm$ values are sample standard deviations ($n-1$) across the 25 seeds.
 
 \subsection{Accuracy and Performance Analysis} \label{sec:trapa}
 
@@ -319,7 +319,7 @@ Accuracy during the neural network phase is always recorded using the TM (after 
 
 \begin{table}[t]
   \centering
-  \caption{Total training time (s) per run across datasets and methods (mean $\pm$ std over 25 seeds). WTM-NN and UTM-NN include the 150 native TM epochs they share with WTM and UTM, followed by 350 weight-head epochs. The one-time clause-activation computation, the per-epoch rescale and validation pass, and the per-epoch test evaluation are not included.}
+  \caption{Total training time (s) per run across datasets and methods (mean $\pm$ std over 25 seeds). WTM-NN and UTM-NN include the 150 native TM epochs they share with WTM and UTM, and then the 350 weight-head epochs. The one-time clause-activation computation, the per-epoch rescale and validation pass, and the per-epoch test evaluation are not included in this sum.}
   \label{tab:training-time}
   \begin{tabular}{l|cccc}
     \toprule
@@ -338,7 +338,7 @@ Table~\ref{tab:cross-dataset-accuracy} and Figure~\ref{fig:cross-dataset-aggrega
 
 Figure~\ref{fig:per-epoch} shows when the gain appears. Until the hand-off at epoch 150, WTM-NN follows WTM and UTM-NN follows UTM exactly. Each pair shares one native checkpoint. Once the weight head takes over, WTM-NN reaches 60 to 98\% of its final gain within the first epoch of head training and plateaus within roughly 50 epochs, whereas continued native training changes WTM and UTM by about one point at most.
 
-The deployed model is a weighted TM with the same clauses, so its inference cost is unchanged by construction, and the measured inference times (Table~\ref{tab:cross-dataset-inference-time}) show no slowdown.  Paired tests find small speedups of 2.9 to 6.0\% in five of the eight comparisons (FashionMNIST WTM-NN, and both pairs on KMNIST and MNIST; nominal $p < 0.05$) and no significant difference on EMNIST. These timings come from the per-epoch prediction passes of the experiment runs. Training cost (Table~\ref{tab:training-time}) is comparable: the total training time of WTM-NN is similar to or lower than that of WTM (for example 336\,s versus 426\,s on EMNIST), because the head phase replaces 350 native epochs and a head epoch costs no more than a native one. UTM trains noticeably slower than WTM (1199\,s versus 426\,s on EMNIST), so UTM-NN costs more than WTM-NN. We believe this is because weighted votes reach the threshold $T$ sooner, so fewer clauses receive feedback per example, but we did not measure the feedback rate. The head time excludes the one-time computation of the clause activations and the per-epoch rescaling, validation and test evaluation.
+The deployed model is a weighted TM with the same clauses. Therefore, its inference cost is unchanged by construction, and there is no slowdown measured over inference times (Table~\ref{tab:cross-dataset-inference-time}).  Paired tests find small speedups of 2.9 to 6.0\% in five of the eight comparisons (FashionMNIST WTM-NN, and both pairs on KMNIST and MNIST; nominal $p < 0.05$) and no significant difference on EMNIST. These timings come from the per-epoch prediction passes of the experiment runs. Training cost (Table~\ref{tab:training-time}) is comparable: the total training time of WTM-NN is similar to or lower than that of WTM (for example 336\,s versus 426\,s on EMNIST). This is because the head phase replaces 350 native epochs and a head epoch costs no more than a native one. UTM trains noticeably slower than WTM (1199\,s versus 426\,s on EMNIST), so UTM-NN costs more than WTM-NN. We believe this is because weighted votes reach the threshold $T$ sooner, causing fewer clauses to receive feedback per example, but we did not measure the feedback rate. The head time excludes the one-time computation of the clause activations and the per-epoch rescaling, validation and test evaluation.
 
 \begin{figure}[t]
   \centering
@@ -359,7 +359,7 @@ The deployed model is a weighted TM with the same clauses, so its inference cost
 
 \begin{table}[t]
   \centering
-  \caption{Paired comparison of each GWTM variant against its base TM over 25 seeds: mean paired difference in avg last-10 test accuracy $\pm$ std (accuracy points), the same gain as a relative increase over the base accuracy and as the share of the base TM's errors removed, number of seeds on which the GWTM variant was better, and the two-sided paired $t$-test $p$-value.}
+  \caption{Paired comparison of each GWTM variant against its base TM over 25 seeds: mean paired difference in avg last-10 test accuracy $\pm$ std (accuracy points), the same gain as a relative increase over the base accuracy, number of seeds on which the GWTM variant was better, and the two-sided paired $t$-test $p$-value.}
   \label{tab:significance}
   \footnotesize\setlength{\tabcolsep}{2pt}
   \begin{tabular}{ll|ccccc}
@@ -391,7 +391,7 @@ We find that training cost is modestly cheaper with GWTM compared to a normal WT
 
 \begin{table}[!t]
   \centering
-  \caption{Weight-resolution ablation: test accuracy (\%, mean $\pm$ std over 25 seeds) of the base TM, of the GWTM weights as fitted (continuous), and of those weights rounded to the nearest integer with a floor of 1. Both GWTM columns use the validation-selected checkpoint and neither is rescaled. Therefore, the continuous values differ slightly from the trajectory-based, rescaled WTM-NN and UTM-NN accuracies in Table~\ref{tab:cross-dataset-accuracy}. ``Gain kept'' is the share of the continuous gain over the base TM that remains after rounding.}
+  \caption{Weight-resolution ablation: test accuracy (\%, mean $\pm$ std over 25 seeds) of the base TM, of the GWTM weights as fitted (continuous), and of those weights rounded to the nearest integer with a floor of 1. Both GWTM columns use the same validation-selected checkpoint. Neither is rescaled. Therefore, the continuous values differ slightly from the trajectory-based, rescaled WTM-NN and UTM-NN accuracies in Table~\ref{tab:cross-dataset-accuracy}. ``Gain kept'' is the share of the continuous gain over the base TM that remains after rounding.}
   \label{tab:weight-resolution}
   \begin{tabular}{ll|ccc|c}
     \toprule
@@ -420,7 +420,7 @@ Rounding removes most of the gain for UTM-NN (4 to 18\% survives). Because an un
 \section{Conclusion}
 
 GWTM uses gradient descent to fit clause weights on a frozen TM’s clause outputs and then copy them back into the original TM. This results in a notable and statistically significant accuracy increase. The resulting deployed model is still a plain WTM with the same inference cost. Therefore, there is no reduction in interpretability nor inference slowdown.
-The ablation indicates that much of the gain depends on real-valued weights, which a fixed-step weight update cannot produce; in our experiments native WTM training did not reach the accuracy of GWTM.
+The ablation indicates that much of the gain depends on real-valued weights, which a fixed-step weight update cannot produce; in our experiments native WTM training did not reach the accuracy of GWTM on a model of the same size.
 Some limitations of this study include:
 \begin{itemize}
   \item hyperparameters $(C, T, s)$ are fixed per dataset and were not tuned per method

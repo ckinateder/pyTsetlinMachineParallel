@@ -1,5 +1,5 @@
 """
-GrOTm: Gradient-Optimized Tsetlin Machine -- weight comparison experiment
+GrOTM: Gradient-Optimized Tsetlin Machine -- weight comparison experiment
 ==========================================================================
 
 Compares four ways of getting clause weights onto a Tsetlin Machine's decision rule:
@@ -400,7 +400,7 @@ def weight_resolution_ablation(
     """
     Isolates weight DOMAIN (continuous reals vs. the positive-integer, floor-1
     lattice native weighted_clauses training is restricted to) from the choice of
-    OPTIMIZER (gradient descent vs. online TA feedback) -- see the "GrOTm" writeup
+    OPTIMIZER (gradient descent vs. online TA feedback) -- see the "GrOTM" writeup
     discussion on the continuous-vs-integer confound. Both numbers below go through
     the identical evaluate_weights_direct path (no scale_weights_for_tm rescale);
     rounding is the only difference between them, so any accuracy gap is
@@ -1417,7 +1417,7 @@ def write_cross_dataset_report(results_dir: str) -> str:
     module: one avg-last-10 value per seed and method, then mean +/- sample std (ddof=1) across seeds.
 
     Writes: significance.csv (seed-matched paired t-test per dataset and pair, plus how many
-    seeds improved),
+    seeds improved), significance_inference_time.csv (the same paired test on inference time),
     table_accuracy.tex / table_inference_time.tex / table_training_time.tex / table_ablation.tex /
     table_significance.tex (LaTeX rows, ready to paste),
     and the two paper figures (ACCURACY_PLOT_FILENAME, PER_EPOCH_PLOT_FILENAME).
@@ -1462,6 +1462,19 @@ def write_cross_dataset_report(results_dir: str) -> str:
     sig = pd.DataFrame(rows)
     sig.to_csv(os.path.join(out_dir, "significance.csv"), index=False)
     print(sig.to_string(index=False, float_format=lambda x: f"{x:.3g}"))
+
+    # Same seed-matched paired test on inference time (avg-last-10 test_time). p-values are nominal
+    # (not corrected for the 8 comparisons); a negative diff means the GrOTM variant was faster.
+    rows = []
+    for ds in DATASETS_PAPER_ORDER:
+        for treat, base in SIGNIFICANCE_PAIRS:
+            d = inf[ds][treat] - inf[ds][base]
+            rows.append({
+                "dataset": ds, "pair": f"{treat} vs {base}", "n": len(d),
+                "mean_diff_ms": 1000 * d.mean(), "rel_diff_pct": 100 * d.mean() / inf[ds][base].mean(),
+                "ttest_p": stats.ttest_rel(inf[ds][treat], inf[ds][base]).pvalue,
+            })
+    pd.DataFrame(rows).to_csv(os.path.join(out_dir, "significance_inference_time.csv"), index=False)
 
     # LaTeX rows for the significance table: mean paired difference +/- std (accuracy points),
     # relative gain, error reduction, seeds improved, paired t-test p-value as m x 10^e.

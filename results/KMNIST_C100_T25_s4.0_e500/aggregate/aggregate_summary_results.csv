@@ -1,0 +1,5 @@
+dataset,total_epochs,T,s,split_point,val_fraction,method,n_seeds,avg_last10_tm_accuracy_mean,avg_last10_tm_accuracy_std,avg_tm_epoch_time_s_mean,avg_tm_epoch_time_s_std,avg_last10_tm_test_time_s_mean,avg_last10_tm_test_time_s_std,total_train_time_s_mean,total_train_time_s_std
+KMNIST,500,25,4.0,0.3,0.1,UTM,25,68.0152,0.3655,0.5041,0.0018,0.0723,0.001,252.04,0.9
+KMNIST,500,25,4.0,0.3,0.1,WTM,25,73.1775,0.7679,0.2884,0.0047,0.0666,0.0065,144.21,2.33
+KMNIST,500,25,4.0,0.3,0.1,WTM-NN,25,80.3713,0.3421,0.2958,0.0017,0.063,0.0013,113.71,3.21
+KMNIST,500,25,4.0,0.3,0.1,UTM-NN,25,71.8227,0.3952,0.5051,0.0058,0.0692,0.0016,145.59,6.48

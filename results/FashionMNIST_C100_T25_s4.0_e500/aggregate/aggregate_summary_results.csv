@@ -1,0 +1,5 @@
+dataset,total_epochs,T,s,split_point,val_fraction,method,n_seeds,avg_last10_tm_accuracy_mean,avg_last10_tm_accuracy_std,avg_tm_epoch_time_s_mean,avg_tm_epoch_time_s_std,avg_last10_tm_test_time_s_mean,avg_last10_tm_test_time_s_std,total_train_time_s_mean,total_train_time_s_std
+FashionMNIST,500,25,4.0,0.3,0.1,UTM,25,80.6374,0.1502,0.4291,0.0068,0.0647,0.0012,214.55,3.43
+FashionMNIST,500,25,4.0,0.3,0.1,WTM,25,81.3782,0.2659,0.2792,0.0022,0.0678,0.0013,139.58,1.12
+FashionMNIST,500,25,4.0,0.3,0.1,WTM-NN,25,84.5411,0.2615,0.2843,0.0024,0.0651,0.0019,111.72,1.19
+FashionMNIST,500,25,4.0,0.3,0.1,UTM-NN,25,82.3488,0.2144,0.4205,0.0033,0.0633,0.0051,132.14,2.7

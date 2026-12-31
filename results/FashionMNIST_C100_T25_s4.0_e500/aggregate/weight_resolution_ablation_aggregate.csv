@@ -1,0 +1,3 @@
+dataset,total_epochs,T,s,method,n_seeds_total,n_available,baseline_test_accuracy_mean,baseline_test_accuracy_std,direct_continuous_test_accuracy_mean,direct_continuous_test_accuracy_std,direct_int_rounded_test_accuracy_mean,direct_int_rounded_test_accuracy_std,weight_resolution_gap_mean,weight_resolution_gap_std
+FashionMNIST,500,25,4.0,WTM-NN,25,25,81.3782,0.2659,84.5572,0.2769,83.1236,0.3593,1.4336,0.3567
+FashionMNIST,500,25,4.0,UTM-NN,25,25,80.6374,0.1502,82.3696,0.2242,80.9144,0.1725,1.4552,0.2144

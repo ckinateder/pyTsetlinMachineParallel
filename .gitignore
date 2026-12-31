@@ -9,5 +9,16 @@ data
 CLAUDE.md
 settings.local.json
 .venv/
-results
-!results/*aggregate*
+514-results/
+sample-results/
+trash
+
+# LaTeX build output
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/main.pdf

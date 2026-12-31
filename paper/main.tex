@@ -1,0 +1,470 @@
+%Version 3.1 December 2024
+% See section 11 of the User Manual for version history
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%                                                                 %%
+%% Please do not use \input{...} to include other tex files.       %%
+%% Submit your LaTeX manuscript as one .tex document.              %%
+%%                                                                 %%
+%% All additional figures and files should be attached             %%
+%% separately and not embedded in the \TeX\ document itself.       %%
+%%                                                                 %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%\documentclass[referee,sn-basic]{sn-jnl}% referee option is meant for double line spacing
+
+%%=======================================================%%
+%% to print line numbers in the margin use lineno option %%
+%%=======================================================%%
+
+%%\documentclass[lineno,pdflatex,sn-basic]{sn-jnl}% Basic Springer Nature Reference Style/Chemistry Reference Style
+
+%%=========================================================================================%%
+%% the documentclass is set to pdflatex as default. You can delete it if not appropriate.  %%
+%%=========================================================================================%%
+
+%%\documentclass[sn-basic]{sn-jnl}% Basic Springer Nature Reference Style/Chemistry Reference Style
+
+%%Note: the following reference styles support Namedate and Numbered referencing. By default the style follows the most common style. To switch between the options you can add or remove Numbered in the optional parenthesis.
+%%The option is available for: sn-basic.bst, sn-chicago.bst%
+
+%%\documentclass[pdflatex,sn-nature]{sn-jnl}% Style for submissions to Nature Portfolio journals
+%%\documentclass[pdflatex,sn-basic]{sn-jnl}% Basic Springer Nature Reference Style/Chemistry Reference Style
+\documentclass[sn-mathphys-num]{sn-jnl}% Math and Physical Sciences Numbered Reference Style
+%%\documentclass[pdflatex,sn-mathphys-ay]{sn-jnl}% Math and Physical Sciences Author Year Reference Style
+%%\documentclass[pdflatex,sn-aps]{sn-jnl}% American Physical Society (APS) Reference Style
+%%\documentclass[pdflatex,sn-vancouver-num]{sn-jnl}% Vancouver Numbered Reference Style
+%%\documentclass[pdflatex,sn-vancouver-ay]{sn-jnl}% Vancouver Author Year Reference Style
+%%\documentclass[pdflatex,sn-apa]{sn-jnl}% APA Reference Style
+%%\documentclass[pdflatex,sn-chicago]{sn-jnl}% Chicago-based Humanities Reference Style
+
+%%%% Standard Packages
+%%<additional latex packages if required can be included here>
+
+\usepackage{graphicx}%
+\usepackage{multirow}%
+\usepackage{amsmath,amssymb,amsfonts}%
+\usepackage{amsthm}%
+\usepackage{mathrsfs}%
+\usepackage[title]{appendix}%
+\usepackage{xcolor}%
+\usepackage{textcomp}%
+\usepackage{manyfoot}%
+\usepackage{booktabs}%
+\usepackage{algorithm}%
+\usepackage{algorithmicx}%
+\usepackage{algpseudocode}%
+\usepackage{listings}%
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+% \usepackage{cite}
+\usepackage{balance}
+\usepackage{subcaption}
+\newcommand{\best}[1]{\rlap{\textbf{#1}}\phantom{#1}}
+
+%%%%
+
+%%%%%=============================================================================%%%%
+%%%%  Remarks: This template is provided to aid authors with the preparation
+%%%%  of original research articles intended for submission to journals published
+%%%%  by Springer Nature. The guidance has been prepared in partnership with
+%%%%  production teams to conform to Springer Nature technical requirements.
+%%%%  Editorial and presentation requirements differ among journal portfolios and
+%%%%  research disciplines. You may find sections in this template are irrelevant
+%%%%  to your work and are empowered to omit any such section if allowed by the
+%%%%  journal you intend to submit to. The submission guidelines and policies
+%%%%  of the journal take precedence. A detailed User Manual is available in the
+%%%%  template package for technical guidance.
+%%%%%=============================================================================%%%%
+
+%% as per the requirement new theorem styles can be included as shown below
+\theoremstyle{thmstyleone}%
+\newtheorem{theorem}{Theorem}%  meant for continuous numbers
+%%\newtheorem{theorem}{Theorem}[section]% meant for sectionwise numbers
+%% optional argument [theorem] produces theorem numbering sequence instead of independent numbers for Proposition
+\newtheorem{proposition}[theorem]{Proposition}%
+%%\newtheorem{proposition}{Proposition}% to get separate numbers for theorem and proposition etc.
+
+\theoremstyle{thmstyletwo}%
+\newtheorem{example}{Example}%
+\newtheorem{remark}{Remark}%
+
+\theoremstyle{thmstylethree}%
+\newtheorem{definition}{Definition}%
+
+\raggedbottom
+%%\unnumbered% uncomment this for unnumbered level heads
+
+\begin{document}
+
+\title[GWTM: The Gradient Weighted Tsetlin Machine]{GWTM: The Gradient Weighted Tsetlin Machine}
+
+%%=============================================================%%
+%% GivenName	-> \fnm{Joergen W.}
+%% Particle	-> \spfx{van der} -> surname prefix
+%% FamilyName	-> \sur{Ploeg}
+%% Suffix	-> \sfx{IV}
+%% \author*[1,2]{\fnm{Joergen W.} \spfx{van der} \sur{Ploeg}
+%%  \sfx{IV}}\email{iauthor@gmail.com}
+
+%%=============================================================%%
+
+\author*[1]{\fnm{Calvin} \sur{Kinateder}}\email{calvinkinateder@gmail.com}
+%\equalcont{These authors contributed equally to this work.}
+
+\affil*[1]{\orgname{Independent Researcher}, \orgaddress{\country{USA}}}
+
+%%==================================%%
+%% Sample for unstructured abstract %%
+%%==================================%%
+
+\abstract{
+	The Weighted Tsetlin Machine (WTM) is a propositional logic learning algorithm used for machine learning tasks. WTMs combine the boolean clause-based learning found in vanilla Tsetlin Machines with per-clause weights to assign numerical importance to each learned clause. In this paper, we propose the Gradient Weighted Tsetlin Machine (GWTM), an inexpensive, post-hoc way to get more accuracy out of a trained WTM without changing how it is trained or how it performs inference. GWTM keeps the standard Type I and Type II feedback for learning the clauses. Once the TM has been trained, it uses gradient descent to fit the clause weights on the frozen clause outputs and copies them back into the TM. Across MNIST, FashionMNIST, KMNIST and EMNIST, this improves test accuracy over weighted TMs of the same size by 2.4 to 7.2 percentage points (17 to 37\% fewer errors), with every one of 25 seeds improving on every dataset. The deployed model is a standard weighted TM with the same clauses and inference cost, usable in any implementation that supports real-valued clause weights.
+}
+
+%%================================%%
+%% Sample for structured abstract %%
+%%================================%%
+
+% \abstract{\textbf{Purpose:} The abstract serves both as a general introduction to the topic and as a brief, non-technical summary of the main results and their implications. The abstract must not include subheadings (unless expressly permitted in the journal's Instructions to Authors), equations or citations. As a guide the abstract should not exceed 200 words. Most journals do not set a hard limit however authors are advised to check the author instructions for the journal they are submitting to.
+%
+% \textbf{Methods:} The abstract serves both as a general introduction to the topic and as a brief, non-technical summary of the main results and their implications. The abstract must not include subheadings (unless expressly permitted in the journal's Instructions to Authors), equations or citations. As a guide the abstract should not exceed 200 words. Most journals do not set a hard limit however authors are advised to check the author instructions for the journal they are submitting to.
+%
+% \textbf{Results:} The abstract serves both as a general introduction to the topic and as a brief, non-technical summary of the main results and their implications. The abstract must not include subheadings (unless expressly permitted in the journal's Instructions to Authors), equations or citations. As a guide the abstract should not exceed 200 words. Most journals do not set a hard limit however authors are advised to check the author instructions for the journal they are submitting to.
+%
+% \textbf{Conclusion:} The abstract serves both as a general introduction to the topic and as a brief, non-technical summary of the main results and their implications. The abstract must not include subheadings (unless expressly permitted in the journal's Instructions to Authors), equations or citations. As a guide the abstract should not exceed 200 words. Most journals do not set a hard limit however authors are advised to check the author instructions for the journal they are submitting to.}
+
+\keywords{Tsetlin Machine, Neural Networks, Propositional Logic, Classification, Data Mining}
+
+%%\pacs[JEL Classification]{D8, H51}
+
+%%\pacs[MSC Classification]{35A01, 65L10, 65L12, 65L20, 65L70}
+
+\maketitle
+
+\section{Introduction}\label{sec1}
+
+The Tsetlin Machine (TM)~\cite{granmo2018tsetlin} is a propositional logic learning algorithm
+that constructs human-interpretable conjunctive clauses from binarized input. The Weighted
+Tsetlin Machine (WTM)~\cite{phoulady2019weighted} extends this by assigning a positive real-valued importance weight to each clause, updated multiplicatively during Type I and Type II feedback. The Integer Weighted TM~\cite{abeyrathna2021integer} instead uses integer weights updated in steps of $\pm 1$. Throughout this paper, WTM refers to this integer-weighted variant, which our implementation provides. For each class, the weighted clause votes are summed and clamped to $[-T, T]$, bounding any one class's total vote and providing
+a tunable sensitivity parameter. Prior work has explored improving TM accuracy while preserving
+interpretability through methods such as knowledge distillation~\cite{KINATEDER2026133605};
+the Gradient Weighted Tsetlin Machine (GWTM) pursues the same goal through gradient-based weight optimization.
+
+The integer weight update moves each weight by a fixed increment. This can be read as a perceptron-style gradient step with unit learning rate~\cite{sharma2022equivalence}, but it does not optimize a differentiable objective such as cross-entropy over the class sums, so a threshold-based vote trained this way can leave accuracy on the table.
+GWTM supplements this update
+with a differentiable weight head of identical shape to the WTM's clause weights, trained on
+the clause activations of a pretrained WTM. Once trained, the weights are scaled to respect
+the TM voting threshold and copied back into the WTM for inference. The neural network is
+used only during training; the deployed model is a standard WTM with the same clause structure.
+We find the best results when applying GWTM on top of a pretrained weighted Tsetlin Machine by fine-tuning its existing weights.
+
+Our contributions are: (i) GWTM, a procedure that refits the clause weights of a trained TM by gradient descent and copies them back, leaving the deployed model a standard weighted TM; (ii) an evaluation on four image benchmarks with 25 seeds per dataset, including paired significance tests and a comparison of training and inference cost; and (iii) an ablation showing that much of the gain depends on real-valued weights, which the TM's native fixed-increment updates cannot produce.
+
+\section{Related Work}\label{sec:related}
+
+The Tsetlin Machine~\cite{granmo2018tsetlin} has been extended to many settings, including convolutional~\cite{granmo2019convolutional}, regression~\cite{darshana2020regression} and multi-output~\cite{glimsdal2021coalesced} variants, and to parallel implementations~\cite{abeyrathna2021massively,morris2022alternate}. Closest to our setting are methods that change how a TM represents its clauses or assigns weights to them. Weighted clauses~\cite{phoulady2019weighted} give each clause a real-valued importance weight, updated multiplicatively by the TM's own feedback, to obtain more compact representations. The Integer Weighted TM~\cite{abeyrathna2021integer} replaces these with integer weights updated in steps of $\pm 1$ for increased interpretability. Both weighting schemes are driven by heuristic feedback rules, whereas GWTM fits the weights to minimize a cross-entropy objective. Other work reduces model complexity by constraining clause size~\cite{abeyrathna2023building} or through Markov-boundary-guided pruning~\cite{granmo2023learning}, and knowledge distillation has been applied to Tsetlin Machines~\cite{kinateder2025novel,KINATEDER2026133605}. In concurrent work, Shende et al.~\cite{shende2026lossguided} replace the TM's margin-based update rule with an explicit loss, from which both the clause feedback and real-valued clause weights are trained jointly; their ablations indicate that the two parts are effective only when learned together. Outside Tsetlin Machines, rule-ensemble methods such as RuleFit~\cite{friedman2008rulefit} likewise generate Boolean rules first and then fit a regularized linear model on their outputs. GWTM differs from the TM methods above in when and how the weights are obtained: it keeps native TM training unchanged, fits the weights afterwards by gradient descent on the frozen clause outputs, leaves the clauses themselves untouched, and returns a standard weighted TM. It can be seen as applying the rule-ensemble idea of refitting rule weights to a trained Tsetlin Machine.
+
+\section{Methodology}\label{sec:methodology}
+
+Given fixed TM clause activations $Z(x)$, we train a differentiable weight head, a single-layer neural network (NN),
+\[
+    \ell_k(x) = \sum_j \rho_j w_{k,j} Z_j(x),
+    \qquad
+    w_{k,j} = \exp(\theta_{k,j}),
+\]
+where $\rho_j \in \{-1,+1\}$ is the clause polarity and $\ell_k(x)$ is the logit for class $k$. This head is thus a linear softmax classifier over the binary clause outputs with positive weights. Before the weights are loaded into the TM they are rescaled by
+\[
+    \alpha(\theta) = \frac{0.95\,T}{\max_{x \in X_{val},\,k} |\ell_k(Z(x))|},
+\]
+so that no class sum on the validation set exceeds the voting threshold $T$. Figure~\ref{fig:pipeline} gives an overview of the method and Algorithm~\ref{alg:neural-reweighting} the details.
+
+\begin{figure}[t]
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[
+      box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, text width=2.7cm, minimum height=1.7cm, inner sep=3pt},
+      head/.style={box, dashed, fill=blue!6},
+      arr/.style={-{Stealth[length=2mm]}, thick},
+      note/.style={font=\scriptsize\itshape, text=black!70, text width=2.7cm, align=center},
+      node distance=0.6cm]
+    \node[box] (tm) {Train base TM\\ (native feedback,\\ $E_{TM}$ epochs)};
+    \node[box, right=of tm] (frz) {Freeze TM;\\ compute clause\\ outputs $Z(X)$};
+    \node[head, right=of frz] (hd) {Fit weight head\\ $\ell_k = \sum_j \rho_j e^{\theta_{k,j}} Z_j$\\ (AdamW, $E_{NN}$ epochs)};
+    \node[box, right=of hd] (cp) {Rescale by $\alpha$;\\ copy weights\\ into the TM};
+    \draw[arr] (tm) -- (frz);
+    \draw[arr] (frz) -- (hd);
+    \draw[arr] (hd) -- (cp);
+    \node[note, below=0.15cm of hd] {used during training only;\\ see Algorithm~\ref{alg:neural-reweighting}};
+    \node[note, below=0.15cm of cp] {deployed: a standard WTM};
+  \end{tikzpicture}}
+  \caption{Overview of GWTM. A base TM is trained natively and then frozen. A differentiable weight head is fit to its clause outputs, and the resulting weights are rescaled and copied back, so inference uses an ordinary weighted TM.}
+  \label{fig:pipeline}
+\end{figure}
+
+\begin{algorithm}[t]
+\caption{Neural Reweighting of a Pretrained Tsetlin Machine}
+\label{alg:neural-reweighting}
+\begin{algorithmic}[1]
+\Require Frozen base TM with clause weights $W^{TM}$ and parameters $(C, T, s)$
+\Require Splits $(X_{tr}, y_{tr})$ and $(X_{val}, y_{val})$
+\Require Epochs $E_{NN}$, batch size $B$, regularization $\lambda$, learning rate $\eta$
+\Ensure Base TM with reweighted clause weights
+\State $Z_{tr} \gets Z(X_{tr})$, \quad $Z_{val} \gets Z(X_{val})$ \Comment{frozen-TM clause outputs}
+\State $\theta_0 \gets \log \max(W^{TM}, 10^{-6})$ \Comment{$\theta_0 = \mathbf{0}$ if unweighted}
+\State $\theta \gets \theta_0$, \quad $\theta^{*} \gets \theta_0$, \quad $\mathrm{acc}^{*} \gets 0$
+\For{$e = 1, \dots, E_{NN}$}
+    \For{each minibatch $(Z_b, y_b)$ of size $B$ from $(Z_{tr}, y_{tr})$}
+        \State $\mathcal{L} \gets \mathrm{CE}(\ell(Z_b),\, y_b) + \lambda\,\|\theta - \theta_0\|^2$
+        \State AdamW step on $\theta$ with learning rate $\eta$
+    \EndFor
+    \State $\mathrm{acc} \gets$ validation accuracy of the base TM loaded with $\alpha(\theta)\exp(\theta)$
+    \If{$\mathrm{acc} > \mathrm{acc}^{*}$}
+        \State $\theta^{*} \gets \theta$, \quad $\mathrm{acc}^{*} \gets \mathrm{acc}$ \Comment{best checkpoint}
+    \EndIf
+\EndFor
+\State $W^{TM} \gets \alpha(\theta^{*})\,\exp(\theta^{*})$ \Comment{head used only in training}
+\State \Return base TM
+\end{algorithmic}
+\end{algorithm}
+
+Experiments use a fork of the open-source pyTsetlinMachineParallel library by Granmo et al., modified to support real-valued clause weights~\footnote{Fork: https://github.com/ckinateder/pyTsetlinMachineParallel; upstream: https://github.com/cair/pyTsetlinMachineParallel}. Following~\cite{abeyrathna2021integer}, native weights move in steps of $\pm 1$; unlike~\cite{abeyrathna2021integer}, which allows a weight of 0 to switch a clause off, the implementation keeps every weight at 1 or above. The weights fitted by GWTM are real-valued; the implementation supports real-valued weights at inference.
+
+\paragraph{Validation split.}
+Within each run, the full training set is shuffled once with the run's seed and the first 10\% is held out as a validation split. The remaining $\approx 90\%$ is used to train all methods. Every comparison is made on identical data. The validation split serves exactly two purposes: (i) selecting the NN head's best checkpoint (judged by the validation accuracy of a copy of the frozen TM loaded with the rescaled weights), and (ii) calibrating the rescale factor so that no class sum on the validation set exceeds the TM's voting threshold $T$ (this is not guaranteed on test data). The test set is used only to record the reported accuracies.
+
+\section{Experiment and Results}
+
+\subsection{Datasets}
+
+Experiments are run on MNIST~\cite{lecun1998gradient}, KMNIST~\cite{kmnist}, FashionMNIST~\cite{xiao2017fashion} and the letters split of EMNIST~\cite{DBLP:EMNIST}. Table~\ref{tab:dataset-size} lists their sizes and numbers of classes. All grayscale images are binarized by setting pixels with intensity strictly greater than 75 (out of 255, about 0.29 normalized) to 1 and all others to 0. The same fixed threshold is used for every dataset and was not tuned per dataset.
+
+\begin{table}
+	\centering
+	\caption{Dataset Information. $|X_{train}|$ is the full training set, $|X_{test}|$ is the test set size, $|L|$ the number of binarized input features (due to inclusion of negated features, the TM sees twice as many literals) and $\zeta$ the number of classes.}
+	\begin{tabular}{l|ccccc}
+    \toprule
+		Dataset & $|X_{train}|$ & $|X_{test}|$ & $|L|$ & $\zeta$ & Type\\
+    \midrule
+		EMNIST & 124800 & 20800 & 784 & 26 & Image \\
+		MNIST & 60000 & 10000 & 784 & 10 & Image \\
+		KMNIST & 60000 & 10000 & 784 & 10 & Image \\
+		FashionMNIST & 60000 & 10000 & 784 & 10 & Image \\
+    \bottomrule
+	\end{tabular}
+	\label{tab:dataset-size}
+\end{table}
+
+\subsection{Experiment Design}
+\begin{table}[t]
+  \centering
+  \caption{Hyperparameters used in the multi-seed experiments.}
+  \label{tab:hyperparams}
+  \begin{tabular}{l|ccccc}
+    \toprule
+    Dataset & $C$ & $T$ & $s$ & Seeds & Total Epochs \\
+    \midrule
+    MNIST         & 100 & 25 & 4.0 & 25 & 500 \\
+    FashionMNIST  & 100 & 25 & 4.0 & 25 & 500 \\
+    KMNIST        & 100 & 25 & 4.0 & 25 & 500 \\
+    EMNIST        & 300 & 75 & 4.0 & 25 & 500 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:hyperparams} lists the hyperparameters, which are held identical across all four methods within a dataset. The clause count $C$ was chosen per dataset from preliminary runs (not included here). In those runs the gain from GWTM was largest at small clause counts and marginal at large ones. To structure this experiment, we test out four different scenarios per dataset. We gather accuracies for (a) a pure unweighted TM (UTM), (b) the baseline weighted TM (WTM), (c) the weighted TM optimized with GWTM (WTM-NN), and (d) the unweighted TM optimized with GWTM (UTM-NN).
+Scenarios (c) and (d) train the TM for $0.3\times 500 = 150$ epochs. Then, the TM is frozen, clause activations generated, and the NN is trained on them for the remaining $(1-0.3)\times 500 = 350$ epochs. Note that the only difference between the two is that, when (c) starts the NN training phase, weight learning in the TM phase has impacted clause retention, and in (d) it has not. In earlier exploratory runs (not included here), alternating TM and NN phases (five cycles of 50 epochs each) gave no improvement over a single handoff.
+
+Aggregate results are the average of the final ten records on each seed.
+All accuracies are reported on the test set (which is never used for training or model selection). Checkpoint selection and weight rescaling in the NN phase use the held-out validation split described in Section~\ref{sec:methodology}.
+To ensure the method of measurement between all phases remains static, accuracy during the neural network phase is always recorded using the TM (after scaled weights have been copied). In the NN phase, this is the TM loaded with the rescaled weights of the current epoch. Tables~\ref{tab:cross-dataset-accuracy}, \ref{tab:cross-dataset-inference-time} and \ref{tab:significance} describe the last ten epochs of the recorded trajectory. After evaluation on the test set, the selected checkpoint (Table~\ref{tab:weight-resolution}, continuous column) differs from the trajectory metric by at most 0.05 points on average per dataset and method.
+
+\textbf{Training details.} The head is trained with AdamW~\cite{loshchilov2019decoupled} (learning rate $\eta = 10^{-2}$, batch size $B = 512$, weight decay 0) and $\lambda = 10^{-5}$. The penalty $\|\theta - \theta_0\|^2$ is summed over all weights and the class bias is fixed at zero. No clamp is applied during head training. The rescaling step avoids saturation of the TM's class-sum clamp on validation data, which is not guaranteed on test data. All TMs use 8 state bits and $T = C/4$. Seed $i$ uses RNG seed $1000 + i$ and a fresh shuffle of the training order. Because the C extension's random number generators cannot be seeded and training is multithreaded, individual TM runs are not bit-reproducible. Reported $\pm$ values are sample standard deviations ($n-1$) across the 25 seeds.
+
+\subsection{Accuracy and Performance Analysis} \label{sec:trapa}
+
+\begin{table}[t]
+  \centering
+  \caption{Avg Last-10 TM Accuracy (\%) across datasets and methods (mean $\pm$ std over 25 seeds).}
+  \label{tab:cross-dataset-accuracy}
+  \begin{tabular}{l|cccc}
+    \toprule
+    Dataset & UTM & WTM & WTM-NN & UTM-NN \\
+    \midrule
+    EMNIST       & 73.2 $\pm$ 0.11 & 80.4 $\pm$ 0.33 & \best{85.3 $\pm$ 0.14} & 78.6 $\pm$ 0.18 \\
+    FashionMNIST & 80.6 $\pm$ 0.15 & 81.4 $\pm$ 0.27 & \best{84.5 $\pm$ 0.26} & 82.3 $\pm$ 0.21 \\
+    KMNIST       & 68.0 $\pm$ 0.37 & 73.2 $\pm$ 0.77 & \best{80.4 $\pm$ 0.34} & 71.8 $\pm$ 0.40 \\
+    MNIST        & 91.1 $\pm$ 0.13 & 93.6 $\pm$ 0.29 & \best{96.0 $\pm$ 0.13} & 92.8 $\pm$ 0.16 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+\begin{table}[t]
+  \centering
+  \caption{Avg Last-10 TM Inference Time (s) across datasets and methods (mean $\pm$ std over 25 seeds).}
+  \label{tab:cross-dataset-inference-time}
+  \begin{tabular}{l|cccc}
+    \toprule
+    Dataset & UTM & WTM & WTM-NN & UTM-NN \\
+    \midrule
+    EMNIST       & 0.778 $\pm$ 0.011 & 0.759 $\pm$ 0.019 & 0.764 $\pm$ 0.043 & 0.799 $\pm$ 0.061 \\
+    FashionMNIST & 0.065 $\pm$ 0.001 & 0.068 $\pm$ 0.001 & 0.065 $\pm$ 0.002 & 0.063 $\pm$ 0.005 \\
+    KMNIST       & 0.072 $\pm$ 0.001 & 0.067 $\pm$ 0.007 & 0.063 $\pm$ 0.001 & 0.069 $\pm$ 0.002 \\
+    MNIST        & 0.068 $\pm$ 0.002 & 0.061 $\pm$ 0.002 & 0.059 $\pm$ 0.002 & 0.064 $\pm$ 0.001 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[t]
+  \centering
+  \caption{Total training time (s) per run across datasets and methods (mean $\pm$ std over 25 seeds). WTM-NN and UTM-NN include the 150 native TM epochs they share with WTM and UTM, and then the 350 weight-head epochs. The one-time clause-activation computation, the per-epoch rescale and validation pass, and the per-epoch test evaluation are not included in this sum.}
+  \label{tab:training-time}
+  \begin{tabular}{l|cccc}
+    \toprule
+    Dataset & UTM & WTM & WTM-NN & UTM-NN \\
+    \midrule
+    EMNIST       & 1199 $\pm$ 21 & 426 $\pm$ 6 & 336 $\pm$ 36 & 546 $\pm$ 18 \\
+    FashionMNIST & 215 $\pm$ 3 & 140 $\pm$ 1 & 112 $\pm$ 1 & 132 $\pm$ 3 \\
+    KMNIST       & 252 $\pm$ 1 & 144 $\pm$ 2 & 114 $\pm$ 3 & 146 $\pm$ 6 \\
+    MNIST        & 208 $\pm$ 1 & 106 $\pm$ 1 & 101 $\pm$ 1 & 131 $\pm$ 1 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+Table~\ref{tab:cross-dataset-accuracy} and Figure~\ref{fig:cross-dataset-aggregate-accuracy} report test accuracy averaged over the last ten epochs of each run. WTM-NN, the weighted TM reweighted by GWTM, is the most accurate method on all four datasets. It improves on the baseline WTM by 2.4 to 7.2 percentage points (Table~\ref{tab:significance}), a relative accuracy gain of 2.6 to 9.8\% and a reduction in errors of 17 to 37\%. Reweighting an unweighted TM (UTM-NN) also helps, by 1.7 to 5.4 points over UTM, but UTM-NN falls short of the natively weighted WTM on three of the four datasets, exceeding it only on FashionMNIST.
+
+Figure~\ref{fig:per-epoch} shows when the gain appears. Until the hand-off at epoch 150, WTM-NN follows WTM and UTM-NN follows UTM exactly. Each pair shares one native checkpoint. Once the weight head takes over, WTM-NN reaches 60 to 98\% of its final gain within the first epoch of head training and plateaus within roughly 50 epochs, whereas continued native training changes WTM and UTM by about one point at most.
+
+The deployed model is a weighted TM with the same clauses. Therefore, its inference cost is unchanged by construction, and there is no slowdown measured over inference times (Table~\ref{tab:cross-dataset-inference-time}).  Paired tests find small speedups of 2.9 to 6.0\% in five of the eight comparisons (FashionMNIST WTM-NN, and both pairs on KMNIST and MNIST; nominal $p < 0.05$) and no significant difference on EMNIST. These timings come from the per-epoch prediction passes of the experiment runs. Training cost (Table~\ref{tab:training-time}) is comparable: the total training time of WTM-NN is similar to or lower than that of WTM (for example 336\,s versus 426\,s on EMNIST). This is because the head phase replaces 350 native epochs and a head epoch costs no more than a native one. UTM trains noticeably slower than WTM (1199\,s versus 426\,s on EMNIST), so UTM-NN costs more than WTM-NN. We believe this is because weighted votes reach the threshold $T$ sooner, causing fewer clauses to receive feedback per example, but we did not measure the feedback rate. The head time excludes the one-time computation of the clause activations and the per-epoch rescaling, validation and test evaluation.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{cross_dataset_aggregate_plot_avg_last10_accuracy.png}
+  \caption{Average last-10 test accuracy across datasets and methods (mean $\pm$ 1 std over 25 seeds).}
+  \label{fig:cross-dataset-aggregate-accuracy}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{cross_dataset_per_epoch_accuracy.png}
+  \caption{Per-epoch test accuracy (mean $\pm$ 1 std over 25 seeds). WTM-NN shares its first 150 epochs of native training with WTM, and UTM-NN with UTM. After the hand-off at epoch 150, the WTM-NN and UTM-NN curves show the weight-head phase, while UTM and WTM continue native training.}
+  \label{fig:per-epoch}
+\end{figure}
+
+\subsection{Statistical Significance}
+
+
+\begin{table}[t]
+  \centering
+  \caption{GWTM variants vs.\ their base TMs over 25 seeds. Mean diff is the accuracy gain in points, Rel.\ gain is the gain relative to the base accuracy, Error red.\ is the share of the base TM's errors removed, and $p$ is the two-sided paired $t$-test.}
+  \label{tab:significance}
+  \footnotesize\setlength{\tabcolsep}{2pt}
+  \begin{tabular}{ll|ccccc}
+    \toprule
+    Dataset & Comparison & Mean diff $\pm$ std & Rel.\ gain & Error red. & Seeds improved & $p$ \\
+    \midrule
+    EMNIST       & WTM-NN vs.\ WTM & $+4.89 \pm 0.34$ & 6.1\% & 25\% & 25/25 & $1.5 \times 10^{-29}$ \\
+                 & UTM-NN vs.\ UTM & $+5.36 \pm 0.16$ & 7.3\% & 20\% & 25/25 & $4.8 \times 10^{-38}$ \\
+    \midrule
+    FashionMNIST & WTM-NN vs.\ WTM & $+3.16 \pm 0.31$ & 3.9\% & 17\% & 25/25 & $5.2 \times 10^{-26}$ \\
+                 & UTM-NN vs.\ UTM & $+1.71 \pm 0.28$ & 2.1\% & 9\% & 25/25 & $7.9 \times 10^{-21}$ \\
+    \midrule
+    KMNIST       & WTM-NN vs.\ WTM & $+7.19 \pm 0.77$ & 9.8\% & 27\% & 25/25 & $4.4 \times 10^{-25}$ \\
+                 & UTM-NN vs.\ UTM & $+3.81 \pm 0.44$ & 5.6\% & 12\% & 25/25 & $2.9 \times 10^{-24}$ \\
+    \midrule
+    MNIST        & WTM-NN vs.\ WTM & $+2.41 \pm 0.32$ & 2.6\% & 37\% & 25/25 & $8.1 \times 10^{-23}$ \\
+                 & UTM-NN vs.\ UTM & $+1.68 \pm 0.20$ & 1.8\% & 19\% & 25/25 & $7.7 \times 10^{-24}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The performance gain holds up over multiple runs. Using a paired t-test with n=25, we measured WTM against WTM-NN, and UTM against UTM-NN, on each of the four datasets.
+Within each pair, both runs share the same shuffled train/validation split and the same epoch-150 checkpoint. We find that our performance gains are measured to be statistically significant at
+$p < 10^{-20}$ in all eight comparisons. Additionally, all 25 seeds improved in every single comparison, with a minimum of 0.9 points. See Table~\ref{tab:significance} for more details.
+We find that training cost is modestly cheaper with GWTM compared to a normal WTM (see Table~\ref{tab:training-time}). We also find that the accuracy gain comes with no inference slowdown. The final deployed model has the same architecture as a normal WTM, and paired tests on inference time (Table~\ref{tab:cross-dataset-inference-time}) found small speedups in five of eight comparisons and no significant slowdown.
+
+\subsection{Weight-Resolution Ablation}
+
+
+\begin{table}[!t]
+  \centering
+  \caption{Weight-resolution ablation: test accuracy (\%, mean $\pm$ std over 25 seeds) of the base TM, of the GWTM weights as fitted (continuous), and of those weights rounded to the nearest integer with a floor of 1. Both GWTM columns use the same validation-selected checkpoint. Neither is rescaled. Therefore, the continuous values differ slightly from the trajectory-based, rescaled WTM-NN and UTM-NN accuracies in Table~\ref{tab:cross-dataset-accuracy}. ``Gain kept'' is the share of the continuous gain over the base TM that remains after rounding.}
+  \label{tab:weight-resolution}
+  \begin{tabular}{ll|ccc|c}
+    \toprule
+    Dataset & Method & Base TM & Continuous & Int-rounded & Gain kept \\
+    \midrule
+    EMNIST       & WTM-NN & 80.4 $\pm$ 0.33 & 85.3 $\pm$ 0.61 & 84.5 $\pm$ 0.52 & 84\% \\
+                 & UTM-NN & 73.2 $\pm$ 0.11 & 78.6 $\pm$ 0.19 & 73.4 $\pm$ 0.18 & 4\% \\
+    \midrule
+    FashionMNIST & WTM-NN & 81.4 $\pm$ 0.27 & 84.6 $\pm$ 0.28 & 83.1 $\pm$ 0.36 & 55\% \\
+                 & UTM-NN & 80.6 $\pm$ 0.15 & 82.4 $\pm$ 0.22 & 80.9 $\pm$ 0.17 & 16\% \\
+    \midrule
+    KMNIST       & WTM-NN & 73.2 $\pm$ 0.77 & 80.4 $\pm$ 0.34 & 75.2 $\pm$ 1.38 & 29\% \\
+                 & UTM-NN & 68.0 $\pm$ 0.37 & 71.8 $\pm$ 0.42 & 68.3 $\pm$ 0.40 & 7\% \\
+    \midrule
+    MNIST        & WTM-NN & 93.6 $\pm$ 0.29 & 96.0 $\pm$ 0.15 & 95.2 $\pm$ 0.26 & 67\% \\
+                 & UTM-NN & 91.1 $\pm$ 0.13 & 92.8 $\pm$ 0.15 & 91.4 $\pm$ 0.19 & 18\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+To measure how much of the gain depends on real-valued weights, we perform an ablation test by applying the weights fitted by the neural network to the frozen base TM in two ways with no rescaling: as fitted (``continuous'') and rounded to the nearest integer with a floor of 1 (``integer-rounded'', the domain native updates live in). Table~\ref{tab:weight-resolution} shows the result.
+Native updates increment or decrement each weight by $\pm 1$. Up to initialization and the floor of 1, any fixed step $\pm m$ is equivalent to rescaling the TM threshold $T$, so native training with a fixed step cannot produce finer relative weights than its step size allows.
+Rounding removes most of the gain for UTM-NN (4 to 18\% survives). Because an unweighted TM has no native way to learn weights, its gain comes from the added fine-grained weights. For WTM-NN, 29\% (KMNIST) to 84\% (EMNIST) of the gain survives rounding. This is consistent with larger weights tolerating rounding better: native WTM weights start at 1 and reach per-run maxima of about 22 to 36 on the 10-class datasets and 68 to 99 on EMNIST.
+
+
+\section{Conclusion}
+
+GWTM uses gradient descent to fit clause weights on a frozen TM’s clause outputs and then copies them back into the original TM. This results in a notable and statistically significant accuracy increase. The resulting deployed model is still a plain WTM with the same inference cost. Therefore, there is no reduction in interpretability nor inference slowdown.
+The ablation indicates that much of the gain depends on real-valued weights, which a fixed-step weight update cannot produce; in our experiments native WTM training did not reach the accuracy of GWTM on a model of the same size.
+Some limitations of this study include:
+\begin{itemize}
+  \item hyperparameters $(C, T, s)$ are fixed per dataset and were not tuned per method
+  \item absolute accuracies are not state-of-the-art, since the goal is a controlled comparison at fixed hyperparameters
+  \item we have only evaluated on image datasets
+  \item the baseline is the integer-weighted TM; we did not compare against the real-valued, multiplicatively updated weights of~\cite{phoulady2019weighted}
+  \item we compare only at small clause counts (100--300), so the absolute accuracies are not directly comparable to larger configurations such as those of~\cite{shende2026lossguided}
+  \item most of the GWTM gain appears in the first epochs of head training and plateaus within roughly 50 epochs (Figure~\ref{fig:per-epoch}); alternating TM/NN phases did not help in earlier exploratory runs (not included here)
+\end{itemize}
+
+Future work should include further study on different types of datasets, optimizing the handoff schedule, larger clause counts, and a comparison with loss-guided training~\cite{shende2026lossguided}.
+\backmatter
+
+\bmhead{Use of generative AI}
+In preparing this paper, the author used Generative AI to help write and refactor the experiment and analysis code, to draft and edit portions of the text (including the related work, the description of the results, and figure and table captions), and to check the reported numbers against the raw results. The author reviewed and edited all of this material and takes full responsibility for the content of the paper.
+
+% \begin{appendices}
+
+% \input{appendix}
+
+%%=============================================%%
+%% For submissions to Nature Portfolio Journals %%
+%% please use the heading ``Extended Data''.   %%
+%%=============================================%%
+
+%%=============================================================%%
+%% Sample for another appendix section			       %%
+%%=============================================================%%
+
+%% \section{Example of another appendix section}\label{secA2}%
+%% Appendices may be used for helpful, supporting or essential material that would otherwise
+%% clutter, break up or be distracting to the text. Appendices can consist of sections, figures,
+%% tables and equations etc.
+
+%%===========================================================================================%%
+%% If you are submitting to one of the Nature Portfolio journals, using the eJP submission   %%
+%% system, please include the references within the manuscript file itself. You may do this  %%
+%% by copying the reference list from your .bbl file, paste it into the main manuscript .tex %%
+%% file, and delete the associated \verb+\bibliography+ commands.                            %%
+%%===========================================================================================%%
+
+
+\bibliography{references} % Assumes references.bib file
+%% if required, the content of .bbl file can be included here once bbl is generated
+%%\input sn-article.bbl
+
+\end{document}

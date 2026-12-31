@@ -1,0 +1,12 @@
+{
+  "native_WTM_weight_min": 1.0,
+  "native_WTM_weight_max": 28.0,
+  "WTM_baseline_test_accuracy": 73.452,
+  "WTM-NN_direct_continuous_test_accuracy": 80.34,
+  "WTM-NN_direct_int_rounded_test_accuracy": 75.85,
+  "WTM-NN_weight_resolution_gap": 4.490000000000009,
+  "UTM_baseline_test_accuracy": 67.899,
+  "UTM-NN_direct_continuous_test_accuracy": 72.50999999999999,
+  "UTM-NN_direct_int_rounded_test_accuracy": 68.72,
+  "UTM-NN_weight_resolution_gap": 3.789999999999992
+}

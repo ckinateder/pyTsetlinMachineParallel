@@ -120,7 +120,7 @@
 %%==================================%%
 
 \abstract{
-	The Weighted Tsetlin Machine (WTM) is a propositional logic learning algorithm used for machine learning tasks. WTMs combine the boolean clause-based learning found in vanilla Tsetlin Machines with per-clause weights to assign numerical importance to each learned clause. In this paper, we propose the Gradient Weighted Tsetlin Machine (GWTM), an inexpensive, post-hoc way to get more accuracy out of a trained WTM without changing how it is trained or how it performs inference. GWTM keeps the standard Type I and Type II feedback for learning the clauses. Once the TM has been trained, it uses gradient descent to fit the clause weights on the frozen clause outputs and copies them back into the TM. Across MNIST, FashionMNIST, KMNIST and EMNIST, this improves test accuracy over weighted TMs of the same size by 2.4 to 7.2 percentage points (17 to 37\% fewer errors), with every one of 25 seeds improving on every dataset. The deployed model is a standard weighted TM with the same clauses and inference cost, usable in any implementation that supports real-valued clause weights.
+	The Weighted Tsetlin Machine (WTM) is a propositional logic learning algorithm used for machine learning tasks. WTMs combine the Boolean clause-based learning found in vanilla Tsetlin Machines with per-clause weights to assign numerical importance to each learned clause. In this paper, we propose the Gradient Weighted Tsetlin Machine (GWTM), an inexpensive, post-hoc way to get more accuracy out of a trained WTM without changing how it is trained or how it performs inference. GWTM keeps the standard Type I and Type II feedback for learning the clauses. Once the TM has been trained, it uses gradient descent to fit the clause weights on the frozen clause outputs and copies them back into the TM. Across MNIST, FashionMNIST, KMNIST and EMNIST, this improves test accuracy over weighted TMs of the same size by 2.4 to 7.2 percentage points (17 to 37\% fewer errors), with every one of 25 seeds improving on every dataset. The deployed model is a standard weighted TM with the same clauses and inference cost, usable in any implementation that supports real-valued clause weights.
 }
 
 %%================================%%
@@ -178,7 +178,7 @@ where $\rho_j \in \{-1,+1\}$ is the clause polarity and $\ell_k(x)$ is the logit
 \[
     \alpha(\theta) = \frac{0.95\,T}{\max_{x \in X_{val},\,k} |\ell_k(Z(x))|},
 \]
-so that no class sum on the validation set exceeds the voting threshold $T$. Figure~\ref{fig:pipeline} gives an overview of the method and Algorithm~\ref{alg:neural-reweighting} the details.
+so that no class sum on the validation set exceeds the voting threshold $T$. Figure~\ref{fig:pipeline} gives an overview of the method and Algorithm~\ref{alg:neural-reweighting} shows the details.
 
 \begin{figure}[t]
   \centering
@@ -229,7 +229,7 @@ so that no class sum on the validation set exceeds the voting threshold $T$. Fig
 \end{algorithmic}
 \end{algorithm}
 
-Experiments use a fork of the open-source pyTsetlinMachineParallel library by Granmo et al., modified to support real-valued clause weights~\footnote{Fork: https://github.com/ckinateder/pyTsetlinMachineParallel; upstream: https://github.com/cair/pyTsetlinMachineParallel}. Following~\cite{abeyrathna2021integer}, native weights move in steps of $\pm 1$; unlike~\cite{abeyrathna2021integer}, which allows a weight of 0 to switch a clause off, the implementation keeps every weight at 1 or above. The weights fitted by GWTM are real-valued; the implementation supports real-valued weights at inference.
+Experiments use a fork of the open-source pyTsetlinMachineParallel library by Granmo et al., modified to support real-valued clause weights\footnote{Fork: \url{https://github.com/ckinateder/pyTsetlinMachineParallel}; upstream: \url{https://github.com/cair/pyTsetlinMachineParallel}}. Following~\cite{abeyrathna2021integer}, native weights move in steps of $\pm 1$. Unlike~\cite{abeyrathna2021integer}, which allows a weight of 0 to switch a clause off, the implementation keeps every weight at 1 or above. The weights fitted by GWTM are real-valued. The implementation used in our experiments supports real-valued weights at inference.
 
 \paragraph{Validation split.}
 Within each run, the full training set is shuffled once with the run's seed and the first 10\% is held out as a validation split. The remaining $\approx 90\%$ is used to train all methods. Every comparison is made on identical data. The validation split serves exactly two purposes: (i) selecting the NN head's best checkpoint (judged by the validation accuracy of a copy of the frozen TM loaded with the rescaled weights), and (ii) calibrating the rescale factor so that no class sum on the validation set exceeds the TM's voting threshold $T$ (this is not guaranteed on test data). The test set is used only to record the reported accuracies.
@@ -381,7 +381,7 @@ The deployed model is a weighted TM with the same clauses. Therefore, its infere
   \end{tabular}
 \end{table}
 
-The performance gain holds up over multiple runs. Using a paired t-test with n=25, we measured WTM against WTM-NN, and UTM against UTM-NN, on each of the four datasets.
+The performance gain holds up over multiple runs. Using a paired $t$-test with $n = 25$, we measured WTM against WTM-NN, and UTM against UTM-NN, on each of the four datasets.
 Within each pair, both runs share the same shuffled train/validation split and the same epoch-150 checkpoint. We find that our performance gains are measured to be statistically significant at
 $p < 10^{-20}$ in all eight comparisons. Additionally, all 25 seeds improved in every single comparison, with a minimum of 0.9 points. See Table~\ref{tab:significance} for more details.
 We find that training cost is modestly cheaper with GWTM compared to a normal WTM (see Table~\ref{tab:training-time}). We also find that the accuracy gain comes with no inference slowdown. The final deployed model has the same architecture as a normal WTM, and paired tests on inference time (Table~\ref{tab:cross-dataset-inference-time}) found small speedups in five of eight comparisons and no significant slowdown.
@@ -419,7 +419,7 @@ Rounding removes most of the gain for UTM-NN (4 to 18\% survives). Because an un
 
 \section{Conclusion}
 
-GWTM uses gradient descent to fit clause weights on a frozen TM’s clause outputs and then copies them back into the original TM. This results in a notable and statistically significant accuracy increase. The resulting deployed model is still a plain WTM with the same inference cost. Therefore, there is no reduction in interpretability nor inference slowdown.
+GWTM uses gradient descent to fit clause weights on a frozen TM’s clause outputs and then copies them back into the original TM. This results in a notable and statistically significant accuracy increase. The resulting deployed model is still a plain WTM with the same inference cost. Therefore, there is no reduction in interpretability nor inference slowdown. Because TM inference cost grows with the clause count~\cite{KINATEDER2026133605}, this accuracy gain comes without the larger, slower model that adding clauses would require.
 The ablation indicates that much of the gain depends on real-valued weights, which a fixed-step weight update cannot produce; in our experiments native WTM training did not reach the accuracy of GWTM on a model of the same size.
 Some limitations of this study include:
 \begin{itemize}
@@ -435,7 +435,7 @@ Future work should include further study on different types of datasets, optimiz
 \backmatter
 
 \bmhead{Use of generative AI}
-In preparing this paper, the author used Generative AI to help write and refactor the experiment and analysis code, to draft and edit portions of the text (including the related work, the description of the results, and figure and table captions), and to check the reported numbers against the raw results. The author reviewed and edited all of this material and takes full responsibility for the content of the paper.
+In preparing this work, the author used generative AI in order to fix grammatical and syntax errors, clarify, and develop the material in the paper. The author reviewed and edited all of this material and takes full responsibility for the content of the paper.
 
 % \begin{appendices}
 
